@@ -22,7 +22,7 @@ def build(look=None):
     parts = []
 
     # ---------- helmet (about 46 cm wide) ----------
-    hz = 1.66
+    hz = 1.63
     parts.append(sphere('helmet', (0, 0.0, hz), (0.205, 0.2, 0.215), 64, 32, m=brass))
     parts.append(torus('helm_neck', (0, 0, hz - 0.15), R=0.17, r=0.022, m=brass_dark))
     # front port: thick ring, glass, cage
@@ -49,7 +49,7 @@ def build(look=None):
     parts.append(cyl('exhaust', (-0.12, 0.12, hz + 0.02), r=0.02, depth=0.06, seg=14, rot=(math.radians(60), 0, 0), m=brass_dark))
     parts.append(torus('valve_wheel', (-0.13, 0.15, hz + 0.05), R=0.025, r=0.006, rot=(math.radians(60), 0, 0), m=copper))
     # ---------- breastplate over the shoulders ----------
-    parts.append(sphere('corselet', (0, 0.0, 1.47), (0.27, 0.2, 0.085), 64, 32, m=brass))
+    parts.append(sphere('corselet', (0, 0.0, 1.45), (0.26, 0.2, 0.11), 64, 32, m=brass))
     parts.append(torus('collar', (0, 0, 1.52), R=0.16, r=0.02, m=brass_dark))
     for i in range(12):
         a = 2 * math.pi * i / 12
@@ -64,14 +64,14 @@ def build(look=None):
     arms = {1: [(0.21, 0, 1.4), (0.29, -0.02, 1.2), (0.31, -0.12, 1.04), (0.3, -0.2, 0.97)],
             -1: [(-0.21, 0, 1.4), (-0.3, 0.01, 1.18), (-0.33, -0.03, 0.97), (-0.33, -0.05, 0.86)]}
     for sx, pts in arms.items():
-        g.append(paint(tube('arm', pts, [0.07, 0.062, 0.055, 0.05], subd=2), canvas))
+        g.append(paint(tube('arm', pts, [0.082, 0.074, 0.064, 0.055], subd=2), canvas))
         # sleeve folds near elbow and wrist
         for k in range(4):
             t = 0.35 + k * 0.15
             i = int(t * (len(pts) - 1))
             f = t * (len(pts) - 1) - i
             p = [pts[i][j] + (pts[i + 1][j] - pts[i][j]) * f for j in range(3)]
-            g.append(paint(torus('fold', tuple(p), R=0.058 - k * 0.003, r=0.011, rot=(0.25 + k * 0.1, sx * 0.35, k * 0.4)), canvas))
+            g.append(paint(torus('fold', tuple(p), R=0.07 - k * 0.004, r=0.012, rot=(0.25 + k * 0.1, sx * 0.35, k * 0.4)), canvas))
         # glove with fingers
         w = pts[-1]
         hand_c = (w[0], w[1] - 0.03, w[2] - 0.06) if sx == 1 else (w[0], w[1], w[2] - 0.07)
@@ -93,16 +93,16 @@ def build(look=None):
     legs = {1: [(0.1, 0.0, 0.94), (0.11, -0.03, 0.72), (0.115, -0.05, 0.5), (0.12, -0.02, 0.3), (0.12, -0.02, 0.16)],
             -1: [(-0.1, 0.0, 0.94), (-0.11, 0.02, 0.72), (-0.115, 0.03, 0.5), (-0.12, 0.06, 0.3), (-0.12, 0.07, 0.16)]}
     for sx, pts in legs.items():
-        g.append(paint(tube('leg', pts, [0.1, 0.088, 0.075, 0.07, 0.065], subd=2), canvas))
+        g.append(paint(tube('leg', pts, [0.115, 0.104, 0.092, 0.086, 0.078], subd=2), canvas))
         for k, zz in enumerate((0.84, 0.62, 0.4, 0.26)):
             y = pts[k + 1][1]
-            g.append(paint(torus('fold', (sx * 0.112, y, zz), R=0.085 - k * 0.006, r=0.012, rot=(0.12 * (k % 2 * 2 - 1), 0.1 * sx, k)), canvas))
+            g.append(paint(torus('fold', (sx * 0.112, y, zz), R=0.1 - k * 0.006, r=0.013, rot=(0.12 * (k % 2 * 2 - 1), 0.1 * sx, k)), canvas))
         g.append(paint(sphere('kneepad', (sx * 0.115, pts[2][1] - 0.065, 0.52), (0.06, 0.03, 0.065), 20, 10), lea))
     # crotch / hip fill
     g.append(paint(sphere('hips', (0, 0, 0.93), (0.17, 0.12, 0.1), 32, 16), canvas))
     suit = fuse(g, 'suit', voxel=0.0055, smooth_iter=3, subd_lv=1)
-    displace(suit, strength=0.004, size=0.035, kind='CLOUDS', depth=3)
-    set_mat(suit, creature_mat('canvas', rough=0.72, coat=0.12, var=0.5, var_scale=7, bump=0.55, bump_scale=240))
+    displace(suit, strength=0.0016, size=0.03, kind='CLOUDS', depth=3)
+    set_mat(suit, creature_mat('canvas', rough=0.72, coat=0.12, var=0.45, var_scale=6, bump=0.22, bump_scale=420))
     parts.append(suit)
     # ---------- belt with lead weights ----------
     belt = torus('belt', (0, 0, 0.98), R=0.17, r=0.026, m=leather)
@@ -129,8 +129,8 @@ def build(look=None):
         for zz in (0.15, 0.2):
             parts.append(torus('boot_strap', (sx * 0.12, foot_y + 0.01, zz), R=0.075, r=0.008, m=leather))
         # long fin blade off the toe
-        parts.append(tube('fin', [(sx * 0.12, foot_y - 0.2, 0.03), (sx * 0.12, foot_y - 0.36, 0.024), (sx * 0.12, foot_y - 0.5, 0.018)],
-                          [(0.07, 0.01), (0.09, 0.007), (0.1, 0.004)], m=rubber, subd=2))
+        parts.append(tube('fin', [(sx * 0.12, foot_y - 0.2, 0.03), (sx * 0.12, foot_y - 0.32, 0.03), (sx * 0.12, foot_y - 0.43, 0.045)],
+                          [(0.065, 0.008), (0.085, 0.006), (0.095, 0.003)], m=rubber, subd=2))
     # ---------- twin tanks and hose ----------
     for sx in (-1, 1):
         parts.append(cyl('tank', (sx * 0.075, 0.2, 1.18), r=0.07, depth=0.46, seg=32, m=copper))
