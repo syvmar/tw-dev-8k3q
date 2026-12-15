@@ -46,14 +46,14 @@ func _note(txt: String, url: String, ver: String = "") -> void:
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.theme = UI.make_theme()
 	layer.add_child(dim)
-	var p := UI.panel()
+	var p = UI.panel()
 	p.set_anchors_preset(Control.PRESET_CENTER)
 	p.custom_minimum_size = Vector2(620, 0)
 	p.offset_left = -310
 	p.offset_right = 310
 	p.offset_top = -220
 	dim.add_child(p)
-	var v := UI.vbox(20)
+	var v = UI.vbox(20)
 	p.add_child(v)
 	v.add_child(UI.label(txt, 32, UI.TEXT, false, HORIZONTAL_ALIGNMENT_CENTER))
 	if url.begins_with("https://github.com/"):

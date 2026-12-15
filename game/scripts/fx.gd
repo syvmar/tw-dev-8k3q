@@ -75,14 +75,14 @@ func burst(p: Vector3, col: Color, n: int, spd: float) -> void:
 		if parts.size() >= MAXP:
 			parts.pop_front()
 		var v := Vector3(randf_range(-1, 1), randf_range(0.2, 1.2), randf_range(-1, 1)).normalized() * spd * randf_range(0.3, 1.0)
-		var life := randf_range(0.35, 0.8)
+		var life = randf_range(0.35, 0.8)
 		parts.append({"p": p, "v": v, "life": life, "max": life, "col": col, "s": randf_range(0.18, 0.4)})
 
 func trail(p: Vector3, col: Color) -> void:
 	burst(p, col, 10, 1.5)
 
 func _process(dt: float) -> void:
-	var mm := pm.multimesh
+	var mm = pm.multimesh
 	var i := 0
 	var keep := []
 	for q in parts:
@@ -151,7 +151,7 @@ func ring(p: Vector3, r: float, col: Color) -> void:
 func _streak(a: Vector3, b: Vector3, w: float, col: Color, life: float, kind: String) -> void:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	var l := a.distance_to(b)
+	var l = a.distance_to(b)
 	q.size = Vector2(w, l)
 	q.orientation = PlaneMesh.FACE_Y
 	mi.mesh = q
@@ -159,7 +159,7 @@ func _streak(a: Vector3, b: Vector3, w: float, col: Color, life: float, kind: St
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	mi.position = (a + b) * 0.5
-	var d := (b - a).normalized()
+	var d = (b - a).normalized()
 	mi.rotation.y = atan2(-d.x, -d.z)
 	mi.set_instance_shader_parameter("tint", Color(col.r, col.g, col.b, 1.0))
 	transient.append({"node": mi, "t": life, "max": life, "kind": kind, "col": col})
@@ -174,7 +174,7 @@ func bolt(a: Vector3, b: Vector3) -> void:
 	var col := Color(0.7, 0.85, 1.0)
 	var pts := [a]
 	for i in 3:
-		var t := (i + 1) / 4.0
+		var t = (i + 1) / 4.0
 		pts.append(a.lerp(b, t) + Vector3(randf_range(-0.3, 0.3), randf_range(-0.2, 0.2), randf_range(-0.3, 0.3)))
 	pts.append(b)
 	for i in pts.size() - 1:
@@ -192,7 +192,7 @@ func slash(p: Vector3, dir: Vector2, reach: float, half: float, weapon: String) 
 	mi.scale = Vector3(reach * 2.2, 1, reach * 2.2)
 	mi.position = p
 	mi.rotation.y = atan2(-dir.x, -dir.y)
-	var col := Color(0.55, 0.95, 1.0) if weapon != "anchor" else Color(0.9, 0.95, 1.0)
+	var col = Color(0.55, 0.95, 1.0) if weapon != "anchor" else Color(0.9, 0.95, 1.0)
 	mi.set_instance_shader_parameter("shape", 1.0 if weapon != "harpoon" else 2.0)
 	mi.set_instance_shader_parameter("half_angle", half)
 	mi.set_instance_shader_parameter("progress", 1.0)
@@ -209,18 +209,18 @@ func death(n: Node3D, life: float) -> void:
 
 # ---------- orbs, darts, blades ----------
 func draw_orbs(orbs: Array, t: float) -> void:
-	var mm := orb_mm.multimesh
+	var mm = orb_mm.multimesh
 	var n: int = min(orbs.size(), mm.instance_count)
 	for i in n:
 		var o: Dictionary = orbs[i]
-		var s := 1.6 if o.v >= 5 else 1.0
+		var s = 1.6 if o.v >= 5 else 1.0
 		var y := 0.35 + sin(t * 4.0 + i) * 0.08
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t * 2.0 + i).scaled(Vector3.ONE * s), Vector3(o.pos.x, y, o.pos.y)))
 		mm.set_instance_color(i, Color(1.0, 0.85, 0.3) if o.v >= 5 else Color(0.3, 1.0, 0.8))
 	mm.visible_instance_count = n
 
 func draw_shots(shots: Array, t: float) -> void:
-	var mm := shot_mm.multimesh
+	var mm = shot_mm.multimesh
 	var n: int = min(shots.size(), mm.instance_count)
 	for i in n:
 		var s: Dictionary = shots[i]
@@ -238,9 +238,9 @@ func draw_shots(shots: Array, t: float) -> void:
 	mm.visible_instance_count = n
 
 func draw_blades(pos: Vector2, a0: float, n: int, rad: float) -> void:
-	var mm := blade_mm.multimesh
+	var mm = blade_mm.multimesh
 	for i in n:
-		var a := a0 + TAU * i / n
+		var a = a0 + TAU * i / n
 		var p := Vector3(pos.x + cos(a) * rad, 0.8, pos.y + sin(a) * rad)
 		var b := Basis(Vector3.UP, -a) * Basis(Vector3.FORWARD, PI * 0.5)
 		mm.set_instance_transform(i, Transform3D(b, p))

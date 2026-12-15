@@ -11,7 +11,7 @@ func _ready() -> void:
 	randomize()
 	ui_theme = UI.make_theme()
 	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
-	var args := OS.get_cmdline_user_args()
+	var args = OS.get_cmdline_user_args()
 	for t in ["--shots", "--sim"]:
 		if t in args:
 			var s = load("res://tests/%s.gd" % t.substr(2)).new()

@@ -50,7 +50,7 @@ static func tele_mat() -> ShaderMaterial:
 
 static func perimeter(t: float, w: float, h: float) -> Vector2:
 	var per := 2.0 * (2 * w + 2 * h)
-	var d := t * per
+	var d = t * per
 	if d < 2 * w: return Vector2(-w + d, -h)
 	d -= 2 * w
 	if d < 2 * h: return Vector2(w, -h + d)

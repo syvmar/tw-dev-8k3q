@@ -29,7 +29,7 @@ var orbs: Array = []
 var shots: Array = []
 var hazards: Array = []   # timed damage zones not owned by a foe (boss patterns)
 var exit_open := false
-var exit_pos := Vector2.ZERO
+var exit_pos = Vector2.ZERO
 var quota := 0
 var spawned := 0
 var killed_floor := 0
@@ -55,7 +55,7 @@ var shake := 0.0
 var hitstop := 0.0
 var grid := {}
 
-var joy := Vector2.ZERO
+var joy = Vector2.ZERO
 
 func _ready() -> void:
 	L = D.LEVELS[level]
@@ -138,7 +138,7 @@ func build_floor_visuals() -> void:
 	world.add_child(gr)
 	# rocks and border
 	for r in rocks:
-		var n := Models.make("rock", models, skin, B)
+		var n = Models.make("rock", models, skin, B)
 		n.position = Vector3(r.p.x, 0, r.p.y)
 		n.scale = Vector3.ONE * r.r * 1.05
 		n.rotation.y = randf() * TAU
@@ -148,8 +148,8 @@ func build_floor_visuals() -> void:
 	var n_b := int(per / 3.2)
 	for i in n_b:
 		var t := float(i) / n_b
-		var p := Look.perimeter(t, AW + 1.8, AH + 1.8)
-		var bn := Models.make("rock", models, skin, B)
+		var p = Look.perimeter(t, AW + 1.8, AH + 1.8)
+		var bn = Models.make("rock", models, skin, B)
 		bn.position = Vector3(p.x + randf_range(-0.8, 0.8), -0.2, p.y + randf_range(-0.8, 0.8))
 		bn.scale = Vector3.ONE * randf_range(1.8, 3.2)
 		bn.rotation.y = randf() * TAU
@@ -186,7 +186,7 @@ func build_floor_visuals() -> void:
 # player
 # ======================================================================
 func new_player() -> void:
-	var gs := Save.gear_stats()
+	var gs = Save.gear_stats()
 	var w: Dictionary = D.WEAPONS[gs.weapon]
 	var hp := 100 + gs.hp + 15 * Save.up("vit")
 	P = {
@@ -254,7 +254,7 @@ func start_floor() -> void:
 	P.ward_up = P.ward or rel("ward") > 0
 	if rel("pocket") > 0 and floor_i > 1:
 		heal(15 * rel("pocket"))
-	var bossf := is_boss_floor()
+	var bossf = is_boss_floor()
 	if bossf:
 		AW = 15.0
 		AH = 19.0
@@ -262,14 +262,14 @@ func start_floor() -> void:
 		AW = 20.0 + min(DD(), 20.0) * 0.25
 		AH = 28.0 + min(DD(), 20.0) * 0.3
 	rocks.clear()
-	var nr := 0 if bossf else 9 + randi() % 6
+	var nr = 0 if bossf else 9 + randi() % 6
 	var tries := 0
 	while rocks.size() < nr and tries < 200:
 		tries += 1
 		var p := Vector2(randf_range(-AW + 3, AW - 3), randf_range(-AH + 3, AH - 3))
 		if p.length() < 5.0:
 			continue
-		var r := randf_range(0.9, 2.0)
+		var r = randf_range(0.9, 2.0)
 		var ok := true
 		for o in rocks:
 			if p.distance_to(o.p) < r + o.r + 3.0:
@@ -328,9 +328,9 @@ func next_floor() -> void:
 func open_exit() -> void:
 	exit_open = true
 	# just ahead of the player, clear of rocks
-	var best := P.pos + Vector2(0, -3)
+	var best = P.pos + Vector2(0, -3)
 	for i in 16:
-		var a := TAU * i / 16.0
+		var a = TAU * i / 16.0
 		var p: Vector2 = P.pos + Vector2(cos(a), sin(a)) * 3.2
 		if abs(p.x) < AW - 1.5 and abs(p.y) < AH - 1.5 and not in_rock(p, 1.4):
 			best = p
@@ -419,11 +419,11 @@ func quit_to_menu() -> void:
 # ======================================================================
 func new_foe(t: String, pos: Vector2, elite: bool = false) -> Dictionary:
 	var T: Dictionary = D.FOES[t]
-	var dd := DD()
+	var dd = DD()
 	var hpm := 1.0 + (dd - 1.0) * 0.16
 	if T.get("boss", false):
 		hpm = 1.0 + (dd - 1.0) * 0.09
-	var hp := float(T.hp) * hpm * (3.0 if elite else 1.0)
+	var hp = float(T.hp) * hpm * (3.0 if elite else 1.0)
 	var f := {
 		"t": t, "T": T, "pos": pos, "vel": Vector2.ZERO, "hp": hp, "max": hp, "r": float(T.r) * (1.25 if elite else 1.0),
 		"spd": float(T.spd) * (1.0 + min(dd, 30.0) * 0.012) * randf_range(0.9, 1.1), "elite": elite,
@@ -437,9 +437,9 @@ func new_foe(t: String, pos: Vector2, elite: bool = false) -> Dictionary:
 	Save.see(t)
 	if not headless:
 		var n := Node3D.new()
-		var mdl := Models.make(t, models, skin, B)
+		var mdl = Models.make(t, models, skin, B)
 		n.add_child(mdl)
-		var s := f.r / float(T.r)
+		var s = f.r / float(T.r)
 		mdl.scale = Vector3.ONE * s * Models.scale_of(t)
 		n.position = Vector3(pos.x, 0, pos.y)
 		world.add_child(n)
@@ -474,8 +474,8 @@ func spawn_wave(dt: float) -> void:
 		return
 	var n := int(min(min(3 + randi() % 3 + int(DD() * 0.35), quota - spawned), cap - live))
 	# spawn just off screen around the player, in a clump
-	var a := randf() * TAU
-	var center := P.pos + Vector2(cos(a), sin(a)) * randf_range(10.0, 14.0)
+	var a = randf() * TAU
+	var center = P.pos + Vector2(cos(a), sin(a)) * randf_range(10.0, 14.0)
 	center.x = clamp(center.x, -AW + 1.5, AW - 1.5)
 	center.y = clamp(center.y, -AH + 1.5, AH - 1.5)
 	if center.distance_to(P.pos) < 7.0:
@@ -485,20 +485,20 @@ func spawn_wave(dt: float) -> void:
 	var pool: Array = L.pool
 	var elite_ch: float = clamp(0.01 + DD() * 0.006, 0.0, 0.18)
 	for i in n:
-		var p := center + Vector2(randf_range(-2.5, 2.5), randf_range(-2.5, 2.5))
+		var p = center + Vector2(randf_range(-2.5, 2.5), randf_range(-2.5, 2.5))
 		if in_rock(p, 0.8):
 			continue
 		var t: String = pool[randi() % pool.size()]
 		new_foe(t, p, randf() < elite_ch)
 		spawned += 1
 	if randf() < 0.04 and floor_i > 1:
-		var gp := P.pos + Vector2(randf_range(-8, 8), randf_range(-8, 8))
+		var gp = P.pos + Vector2(randf_range(-8, 8), randf_range(-8, 8))
 		if not in_rock(gp, 0.8) and abs(gp.x) < AW - 1 and abs(gp.y) < AH - 1:
-			var g := new_foe("gold", gp)
+			var g = new_foe("gold", gp)
 			g.life = 0.0
 
 func spawn_boss(t: String) -> void:
-	var f := new_foe(t, Vector2(0, -AH * 0.45))
+	var f = new_foe(t, Vector2(0, -AH * 0.45))
 	f.boss = true
 	f.phase = 0
 	f.pat_t = 2.5
@@ -519,7 +519,7 @@ func in_rock(p: Vector2, r: float) -> bool:
 func collide_world(p: Vector2, r: float) -> Vector2:
 	for o in rocks:
 		var d: Vector2 = p - o.p
-		var m := d.length()
+		var m = d.length()
 		var mn: float = o.r + r
 		if m < mn and m > 0.0001:
 			p = o.p + d / m * mn
@@ -552,7 +552,7 @@ func near(p: Vector2, r: float) -> Array:
 
 func nearest(p: Vector2, maxd: float, exclude: Array = []) -> Dictionary:
 	var best: Dictionary = {}
-	var bd := maxd
+	var bd = maxd
 	for f in foes:
 		if f.dead or exclude.has(f) or f.t == "gold" and false:
 			continue
@@ -581,12 +581,12 @@ func update_foes(dt: float) -> void:
 			f.pos += f.knock * dt
 			f.knock = f.knock.move_toward(Vector2.ZERO, dt * 18.0)
 		# separation from neighbours
-		var push := Vector2.ZERO
+		var push = Vector2.ZERO
 		for o in near(f.pos, f.r + 0.6):
 			if o == f:
 				continue
 			var d: Vector2 = f.pos - o.pos
-			var m := d.length()
+			var m = d.length()
 			var mn: float = f.r + o.r
 			if m < mn and m > 0.001:
 				push += d / m * (mn - m)
@@ -596,7 +596,7 @@ func update_foes(dt: float) -> void:
 			f.pos = collide_world(f.pos, f.r)
 		# contact with the player
 		var dp: Vector2 = P.pos - f.pos
-		var dm := dp.length()
+		var dm = dp.length()
 		var mn2: float = f.r + 0.45
 		if dm < mn2 and dm > 0.001:
 			P.pos += dp / dm * (mn2 - dm) * 0.6
@@ -615,9 +615,9 @@ func update_foes(dt: float) -> void:
 func foe_ai(f: Dictionary, dt: float) -> void:
 	var T: Dictionary = f.T
 	var to: Vector2 = P.pos - f.pos
-	var dist := to.length()
-	var dir := to / max(dist, 0.001)
-	var want := Vector2.ZERO
+	var dist = to.length()
+	var dir = to / max(dist, 0.001)
+	var want = Vector2.ZERO
 	var spd: float = f.spd
 	match T.move:
 		"chase", "drift":
@@ -669,7 +669,7 @@ func foe_ai(f: Dictionary, dt: float) -> void:
 		else:
 			f.cd -= dt
 			var rng: float = A.rng
-			var trigger := dist < rng * (0.85 if A.k in ["arc", "ring", "grab", "burst"] else 1.0)
+			var trigger = dist < rng * (0.85 if A.k in ["arc", "ring", "grab", "burst"] else 1.0)
 			if A.k == "cross":
 				trigger = dist < rng and (abs(to.x) < 1.2 or abs(to.y) < 1.2)
 			if f.cd <= 0 and trigger and P.hold <= 0:
@@ -775,8 +775,8 @@ func cancel_attack(f: Dictionary) -> void:
 		f.cd = max(f.cd, 0.8)
 
 func in_lane(p: Vector2, o: Vector2, dir: Vector2, length: float, half_w: float) -> bool:
-	var v := p - o
-	var along := v.dot(dir)
+	var v = p - o
+	var along = v.dot(dir)
 	if along < -0.3 or along > length + 0.3:
 		return false
 	var side: float = abs(v.dot(Vector2(-dir.y, dir.x)))
@@ -785,13 +785,13 @@ func in_lane(p: Vector2, o: Vector2, dir: Vector2, length: float, half_w: float)
 # ---------- bosses ----------
 func boss_ai(f: Dictionary, dt: float) -> void:
 	var to: Vector2 = P.pos - f.pos
-	var dist := to.length()
-	var dir := to / max(dist, 0.001)
+	var dist = to.length()
+	var dir = to / max(dist, 0.001)
 	if not f.enraged and f.hp < f.max * 0.5:
 		f.enraged = true
 		if hud: hud.toast(D.foe_name(f.t, skin) + " is enraged!")
 		shake = 0.6
-	var rage := 1.35 if f.enraged else 1.0
+	var rage = 1.35 if f.enraged else 1.0
 	# movement
 	if f.T.move == "chase":
 		f.vel = f.vel.lerp(dir * f.spd * rage, clamp(dt * 3.0, 0.0, 1.0)) if f.wind <= 0 else Vector2.ZERO
@@ -799,7 +799,7 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 		f.face = dir
 	elif f.T.move == "drift":
 		var orbit := Vector2(-dir.y, dir.x)
-		var want := orbit * 0.8 + dir * (0.6 if dist > 7 else -0.6)
+		var want = orbit * 0.8 + dir * (0.6 if dist > 7 else -0.6)
 		f.vel = f.vel.lerp(want.normalized() * f.spd * rage, clamp(dt * 2.0, 0.0, 1.0)) if f.wind <= 0 else Vector2.ZERO
 		f.pos += f.vel * dt
 		f.face = dir
@@ -817,7 +817,7 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 	var dmg := 18.0 * f.dmgm
 	match f.t:
 		"king":
-			var r := randi() % 3
+			var r = randi() % 3
 			if r == 0 or dist < 4.0:
 				hazard_circle(f.pos, 4.6, 1.0, dmg * 1.3, Color(1, 0.3, 0.1))
 				f.wind = 1.1
@@ -827,14 +827,14 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 				f.wind = 1.0
 			else:
 				for k in 3 + (2 if f.enraged else 0):
-					var a := randf() * TAU
+					var a = randf() * TAU
 					new_foe("crab", f.pos + Vector2(cos(a), sin(a)) * 3.0)
 				f.wind = 0.8
 			f.pat_t = 2.2
 		"storm":
-			var r := randi() % 3
+			var r = randi() % 3
 			if r == 0:
-				var base := randf() * TAU
+				var base = randf() * TAU
 				for k in 4:
 					hazard_lane(f.pos, Vector2(cos(base + k * TAU / 4.0), sin(base + k * TAU / 4.0)), 18.0, 1.3, 1.0, dmg)
 				f.wind = 1.1
@@ -846,16 +846,16 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 				f.wind = 1.0
 			else:
 				# blink away to the far side
-				var np := -P.pos.normalized() * 8.0 if P.pos.length() > 0.5 else Vector2(0, -8)
+				var np = -P.pos.normalized() * 8.0 if P.pos.length() > 0.5 else Vector2(0, -8)
 				fx.burst(Vector3(f.pos.x, 1.0, f.pos.y), Color(0.6, 0.8, 1.0), 24, 4.0)
 				f.pos = collide_world(np, f.r)
 				f.stun = 1.6
 				f.wind = 1.6
 			f.pat_t = 2.0
 		"maw":
-			var r := randi() % 3
+			var r = randi() % 3
 			if r == 0:
-				var a0 := dir.angle() - 0.9
+				var a0 = dir.angle() - 0.9
 				for k in 5:
 					hazard_lane(f.pos, Vector2.from_angle(a0 + k * 0.45), 22.0, 1.5, 0.9 + k * 0.25, dmg)
 				f.wind = 2.0
@@ -865,19 +865,19 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 			else:
 				for k in 4 + (2 if f.enraged else 0):
 					var pool: Array = L.pool
-					var a := randf() * TAU
+					var a = randf() * TAU
 					new_foe(pool[randi() % pool.size()], f.pos + Vector2(cos(a), sin(a)) * 4.0)
 				f.wind = 0.8
 			f.pat_t = 2.3
 		"kraken":
-			var r := randi() % 3
+			var r = randi() % 3
 			var tents := 0
 			for o in foes:
 				if o.t == "tent" and not o.dead:
 					tents += 1
 			if r == 0 and tents < 6:
 				for k in 3:
-					var a := randf() * TAU
+					var a = randf() * TAU
 					var p: Vector2 = P.pos + Vector2(cos(a), sin(a)) * randf_range(2.5, 4.0)
 					if not in_rock(p, 0.6) and abs(p.x) < AW - 1 and abs(p.y) < AH - 1:
 						new_foe("tent", p)
@@ -893,7 +893,7 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 				f.wind = 1.1
 			f.pat_t = 2.4
 		"forge":
-			var r := randi() % 3
+			var r = randi() % 3
 			if r == 0:
 				hazard_circle(f.pos, 7.0, 1.4, dmg * 1.4, Color(1, 0.4, 0.05))
 				f.exposed = 3.4
@@ -904,7 +904,7 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 				f.wind = 1.2
 			else:
 				for k in 2:
-					var a := randf() * TAU
+					var a = randf() * TAU
 					var p: Vector2 = P.pos + Vector2(cos(a), sin(a)) * 5.0
 					if not in_rock(p, 0.6) and abs(p.x) < AW - 1 and abs(p.y) < AH - 1:
 						new_foe("worm", p)
@@ -964,7 +964,7 @@ func get_tele(p: Vector2, dir: Vector2, shape: int, size: float, extra: float):
 	if m == null:
 		return {"dummy": true}
 	m.visible = true
-	var yaw := atan2(-dir.x, -dir.y)
+	var yaw = atan2(-dir.x, -dir.y)
 	m.rotation = Vector3(0, yaw, 0)
 	m.set_instance_shader_parameter("shape", float(shape))
 	m.set_instance_shader_parameter("progress", 0.0)
@@ -1046,7 +1046,7 @@ func heal(n: float) -> void:
 func damage_foe(f: Dictionary, dmg: float, crit_ok: bool = true, src: String = "") -> void:
 	if f.dead:
 		return
-	var crit := crit_ok and randf() < 0.1
+	var crit = crit_ok and randf() < 0.1
 	if crit:
 		dmg *= 2.0
 	if f.T.has("armor"):
@@ -1077,7 +1077,7 @@ func kill_foe(f: Dictionary, reward: bool) -> void:
 		Save.d.stats.kills = int(Save.d.stats.kills) + 1
 		var xp: int = f.T.xp * (3 if f.elite else 1)
 		drop_orbs(f.pos, xp)
-		var pe := int(round(f.T.pearl * P.pmul * (3 if f.elite else 1)))
+		var pe = int(round(f.T.pearl * P.pmul * (3 if f.elite else 1)))
 		if randf() < 0.3 or f.get("boss", false) or f.t == "gold":
 			Save.d.pearls += pe
 			stats.pearls += pe
@@ -1095,7 +1095,7 @@ func kill_foe(f: Dictionary, reward: bool) -> void:
 			if fx: fx.ring(Vector3(f.pos.x, 0.3, f.pos.y), 1.8, Color(1.0, 0.6, 0.2))
 		if f.T.has("split") and not f.get("child", false):
 			for k in f.T.split:
-				var c := new_foe(f.t, f.pos + Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6)))
+				var c = new_foe(f.t, f.pos + Vector2(randf_range(-0.6, 0.6), randf_range(-0.6, 0.6)))
 				c.child = true
 				c.hp *= 0.45
 				c.max = c.hp
@@ -1132,7 +1132,7 @@ func boss_reward() -> void:
 
 func drop_orbs(p: Vector2, xp: int) -> void:
 	var n: int = max(1, xp)
-	var big := xp >= 5
+	var big = xp >= 5
 	if big:
 		n = int(ceil(xp / 5.0))
 	for i in n:
@@ -1143,7 +1143,7 @@ func update_orbs(dt: float) -> void:
 	for o in orbs:
 		o.t += dt
 		var d: Vector2 = P.pos - o.pos
-		var m := d.length()
+		var m = d.length()
 		if m < mag or exit_open:
 			o.pull = true
 		if o.pull:
@@ -1172,7 +1172,7 @@ func roll_options(why: String) -> Array:
 	var opts := []
 	var n := 3 + Save.up("keen")
 	var cands := []
-	var owned_sk := P.sk.size()
+	var owned_sk = P.sk.size()
 	for k in D.SKILLS:
 		if not sk(k) and why != "boss":
 			cands.append({"kind": "skill", "id": k, "w": 3.0 if owned_sk < 3 else 1.6})
@@ -1180,7 +1180,7 @@ func roll_options(why: String) -> Array:
 		for s in D.SUPPORTS[k]:
 			if su(s.id) < 5:
 				cands.append({"kind": "support", "id": s.id, "sk": k, "w": 2.2})
-	var luck := Save.up("luck")
+	var luck = Save.up("luck")
 	for r in D.RELICS:
 		if rel(r.id) >= r.cap:
 			continue
@@ -1198,7 +1198,7 @@ func roll_options(why: String) -> Array:
 		var tot := 0.0
 		for c in cands:
 			tot += c.w
-		var roll := randf() * tot
+		var roll = randf() * tot
 		for c in cands:
 			roll -= c.w
 			if roll <= 0:
@@ -1212,7 +1212,7 @@ func roll_options(why: String) -> Array:
 func open_pick(why: String) -> void:
 	if state == "dead" or state == "clear":
 		return
-	var opts := roll_options(why)
+	var opts = roll_options(why)
 	if bot or headless:
 		# bot picks: skills first, then supports, then relics
 		var best = opts[0]
@@ -1281,11 +1281,11 @@ func option_text(o: Dictionary) -> Dictionary:
 		"support":
 			for s in D.SUPPORTS[o.sk]:
 				if s.id == o.id:
-					var lv := su(o.id) + 1
+					var lv = su(o.id) + 1
 					return {"title": s.n + " " + ["I", "II", "III", "IV", "V"][lv - 1], "tag": D.SKILLS[o.sk].n + " support", "d": s.d, "icon": o.sk}
 		"relic":
-			var r := D.relic(o.id)
-			var have := rel(o.id)
+			var r = D.relic(o.id)
+			var have = rel(o.id)
 			return {"title": r.n + ("" if have == 0 else " +" + str(have + 1)), "tag": D.RARITY[r.r] + " relic", "d": r.d, "icon": "relic", "r": r.r}
 	return {"title": "Catch your breath", "tag": "", "d": "Heal 30% of your health.", "icon": "heal"}
 
@@ -1293,7 +1293,7 @@ func option_text(o: Dictionary) -> Dictionary:
 # player actions: movement, weapon, skills
 # ======================================================================
 func update_player(dt: float) -> void:
-	var inp := joy
+	var inp = joy
 	if bot:
 		inp = bot_input()
 	P.inv = max(0.0, P.inv - dt)
@@ -1305,7 +1305,7 @@ func update_player(dt: float) -> void:
 			P.holder = null
 			if not h.dead and h.pos.distance_to(P.pos) < 3.0:
 				hurt_player(h.get("squeeze", 15.0), h)
-	var target := inp * P.spd
+	var target = inp * P.spd
 	P.vel = P.vel.lerp(target, clamp(dt * 12.0, 0.0, 1.0))
 	P.pos += (P.vel + P.kick) * dt
 	P.kick = P.kick.move_toward(Vector2.ZERO, dt * 30.0)
@@ -1331,7 +1331,7 @@ func weapon(dt: float) -> void:
 	if P.swing_t > 0:
 		return
 	var reach: float = P.reach
-	var t := nearest(P.pos, reach + 0.6)
+	var t = nearest(P.pos, reach + 0.6)
 	if t.is_empty():
 		P.swing_t = 0.05
 		return
@@ -1342,7 +1342,7 @@ func weapon(dt: float) -> void:
 	P.swing_anim = 1.0
 	var w: Dictionary = P.w
 	var dmg: float = w.dmg * P.atk
-	var half := deg_to_rad(w.arc) * 0.5
+	var half = deg_to_rad(w.arc) * 0.5
 	build_grid()
 	var hits := []
 	for f in near(P.pos, reach + 0.6):
@@ -1357,7 +1357,7 @@ func weapon(dt: float) -> void:
 		if w.has("pull") and not f.get("boss", false) and f.pos.distance_to(P.pos) > 2.5:
 			f.knock = (P.pos - f.pos).normalized() * w.pull * 3.0
 	if rel("static") > 0 and hits.size() > 0:
-		var o := nearest(hits[0].pos, 3.5, hits)
+		var o = nearest(hits[0].pos, 3.5, hits)
 		if not o.is_empty():
 			damage_foe(o, dmg * 0.5 * rel("static"), false)
 			if fx: fx.bolt(Vector3(hits[0].pos.x, 0.8, hits[0].pos.y), Vector3(o.pos.x, 0.8, o.pos.y))
@@ -1367,7 +1367,7 @@ func weapon(dt: float) -> void:
 		hitstop = 0.03
 
 func skills(dt: float) -> void:
-	var cm := cd_mul()
+	var cm = cd_mul()
 	for k in P.cd:
 		P.cd[k] -= dt
 	# coral blades
@@ -1386,11 +1386,11 @@ func skills(dt: float) -> void:
 					damage_foe(f, dmg, true, "blade")
 	# spine darts
 	if sk("dart") and P.cd.dart <= 0:
-		var t := nearest(P.pos, 12.0)
+		var t = nearest(P.pos, 12.0)
 		if not t.is_empty():
 			P.cd.dart = 1.1 * cm
 			for i in 1 + su("dN"):
-				var a := (t.pos - P.pos).angle() + (i - su("dN") * 0.5) * 0.3
+				var a = (t.pos - P.pos).angle() + (i - su("dN") * 0.5) * 0.3
 				shots.append({"pos": P.pos, "vel": Vector2.from_angle(a) * 11.0, "dmg": 13.0 * (1.0 + 0.4 * su("dD")) * P.atk, "life": 1.6, "home": true, "k": "dart"})
 	# tide pulse
 	if sk("pulse") and P.cd.pulse <= 0:
@@ -1404,7 +1404,7 @@ func skills(dt: float) -> void:
 		if fx: fx.ring(Vector3(P.pos.x, 0.4, P.pos.y), r, Color(0.4, 0.9, 1.0))
 	# static zap
 	if sk("zap") and P.cd.zap <= 0:
-		var t := nearest(P.pos, 8.0)
+		var t = nearest(P.pos, 8.0)
 		if not t.is_empty():
 			P.cd.zap = 2.2 * cm
 			var dmg := 16.0 * (1.0 + 0.4 * su("zD")) * P.atk
@@ -1415,14 +1415,14 @@ func skills(dt: float) -> void:
 				if fx: fx.bolt(Vector3(from.x, 0.9, from.y), Vector3(c.pos.x, 0.9, c.pos.y))
 				from = c.pos
 				damage_foe(c, dmg, true, "zap")
-				var nx := nearest(c.pos, 4.5, chain)
+				var nx = nearest(c.pos, 4.5, chain)
 				if nx.is_empty():
 					break
 				chain.append(nx)
 	# tidal shove
 	if sk("shove") and P.cd.shove <= 0:
 		var r := 2.4 + 0.5 * su("sR")
-		var close := near(P.pos, r)
+		var close = near(P.pos, r)
 		var threat := false
 		for f in close:
 			if f.wind > 0:
@@ -1439,13 +1439,13 @@ func skills(dt: float) -> void:
 			if fx: fx.ring(Vector3(P.pos.x, 0.3, P.pos.y), r, Color(0.7, 1.0, 1.0))
 	# ink bombs
 	if sk("bomb") and P.cd.bomb <= 0:
-		var best := Vector2.ZERO
+		var best = Vector2.ZERO
 		var bn := 0
 		var r := 2.2 + 0.45 * su("kR")
 		for f in foes:
 			if f.dead or f.pos.distance_to(P.pos) > 8.0:
 				continue
-			var c := near(f.pos, r).size()
+			var c = near(f.pos, r).size()
 			if c > bn:
 				bn = c
 				best = f.pos
@@ -1458,7 +1458,7 @@ func update_shots(dt: float) -> void:
 		s.life -= dt
 		if s.k == "dart":
 			if s.get("home", false):
-				var t := nearest(s.pos, 6.0)
+				var t = nearest(s.pos, 6.0)
 				if not t.is_empty():
 					var want: Vector2 = (t.pos - s.pos).normalized() * 11.0
 					s.vel = s.vel.lerp(want, clamp(dt * 7.0, 0.0, 1.0))
@@ -1485,12 +1485,12 @@ func update_shots(dt: float) -> void:
 # ======================================================================
 var bot_skill := 1.0
 func bot_input() -> Vector2:
-	var v := Vector2.ZERO
+	var v = Vector2.ZERO
 	for f in foes:
 		if f.dead or f.t == "gold":
 			continue
 		var d: Vector2 = P.pos - f.pos
-		var m := d.length()
+		var m = d.length()
 		var danger: float = 3.5 + (f.atk.rng if f.has("atk") and f.wind > 0 else 0.0)
 		if m < danger:
 			v += d.normalized() * (danger - m) / danger * (2.5 if f.wind > 0 else 1.0)
@@ -1500,12 +1500,12 @@ func bot_input() -> Vector2:
 			v += d.normalized() * 2.0
 	v *= bot_skill
 	# circle strafe to avoid corners
-	var c := -P.pos / Vector2(AW, AH)
+	var c = -P.pos / Vector2(AW, AH)
 	v += c * 0.6
 	if exit_open:
 		v += (exit_pos - P.pos).normalized() * 2.0
 	elif foes.size() > 0 and v.length() < 0.3:
-		var t := nearest(P.pos, 99.0)
+		var t = nearest(P.pos, 99.0)
 		if not t.is_empty():
 			v += (t.pos - P.pos).normalized() * 0.8
 	return v.limit_length(1.0) if v.length() > 0.05 else Vector2.ZERO
@@ -1540,7 +1540,7 @@ func step(dt: float) -> void:
 			f.exposed -= dt
 
 # ---------- visuals ----------
-var cam_pos := Vector3.ZERO
+var cam_pos = Vector3.ZERO
 func update_visuals(dt: float) -> void:
 	if player_node == null:
 		return
@@ -1548,7 +1548,7 @@ func update_visuals(dt: float) -> void:
 	# player
 	var pp := Vector3(P.pos.x, 0, P.pos.y)
 	player_node.position = pp
-	var yaw := atan2(-P.face.x, -P.face.y)
+	var yaw = atan2(-P.face.x, -P.face.y)
 	player_node.rotation.y = lerp_angle(player_node.rotation.y, yaw, clamp(dt * 14.0, 0.0, 1.0))
 	var spd: float = P.vel.length() / max(P.spd, 0.1)
 	var sw: float = P.get("swing_anim", 0.0)
@@ -1605,10 +1605,10 @@ func update_visuals(dt: float) -> void:
 			if l.t <= 0:
 				n.visible = false
 	# camera
-	var target := pp + Vector3(0, 0, 0)
+	var target = pp + Vector3(0, 0, 0)
 	cam_pos = cam_pos.lerp(target, clamp(dt * 6.0, 0.0, 1.0))
 	var off := Vector3(0, 21.0, 12.5)
-	var sh := Vector3.ZERO
+	var sh = Vector3.ZERO
 	if shake > 0:
 		shake = max(0.0, shake - dt * 1.8)
 		sh = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.35

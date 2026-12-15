@@ -21,10 +21,10 @@ static func scale_of(t: String) -> float:
 static func load_all() -> Dictionary:
 	if _cache.size() > 0:
 		return _cache
-	var dir := DirAccess.open("res://models")
+	var dir = DirAccess.open("res://models")
 	if dir:
 		for f in dir.get_files():
-			var fn := f.trim_suffix(".import").trim_suffix(".remap")
+			var fn = f.trim_suffix(".import").trim_suffix(".remap")
 			if fn.ends_with(".glb") and not _cache.has(fn.get_basename()):
 				var ps = load("res://models/" + fn)
 				if ps:
@@ -32,7 +32,7 @@ static func load_all() -> Dictionary:
 	return _cache
 
 static func make(t: String, models: Dictionary, skin: String, biome: Dictionary) -> Node3D:
-	var key := t
+	var key = t
 	if skin != "" and models.has(t + "_" + skin):
 		key = t + "_" + skin
 	if t == "gold" and models.has("gold") == false and models.has("crab"):
@@ -55,7 +55,7 @@ static func _tint(n: Node, c: Color) -> void:
 static func placeholder(t: String, biome: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var mi := MeshInstance3D.new()
-	var col := Color.from_hsv(float(hash(t) % 360) / 360.0, 0.6, 0.85)
+	var col = Color.from_hsv(float(hash(t) % 360) / 360.0, 0.6, 0.85)
 	if t == "rock":
 		var sm := SphereMesh.new()
 		sm.radius = 1.0

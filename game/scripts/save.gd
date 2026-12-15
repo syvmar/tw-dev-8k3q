@@ -25,14 +25,14 @@ func _ready() -> void:
 func load_save() -> void:
 	d = defaults()
 	if FileAccess.file_exists(PATH):
-		var f := FileAccess.open(PATH, FileAccess.READ)
+		var f = FileAccess.open(PATH, FileAccess.READ)
 		if f:
 			var j = JSON.parse_string(f.get_as_text())
 			if typeof(j) == TYPE_DICTIONARY:
 				for k in j:
 					d[k] = j[k]
 	# make sure nested defaults exist
-	var df := defaults()
+	var df = defaults()
 	for k in ["stats", "lv", "gear", "bonus", "opts"]:
 		for k2 in df[k]:
 			if not d[k].has(k2):
@@ -40,7 +40,7 @@ func load_save() -> void:
 	gear_init()
 
 func persist() -> void:
-	var f := FileAccess.open(PATH, FileAccess.WRITE)
+	var f = FileAccess.open(PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))
 
@@ -87,7 +87,7 @@ func pull(n: int) -> Array:
 	var guaranteed: bool = n >= 10
 	var got_rare := false
 	for i in n:
-		var roll := randf() * 100.0
+		var roll = randf() * 100.0
 		var r := 0
 		var acc := 0.0
 		for k in D.GODDS.size():
@@ -117,7 +117,7 @@ func pull(n: int) -> Array:
 
 # ---------- daily bonus ----------
 func today() -> String:
-	var t := Time.get_date_dict_from_system()
+	var t = Time.get_date_dict_from_system()
 	return "%04d-%02d-%02d" % [t.year, t.month, t.day]
 
 func bonus_left() -> int:

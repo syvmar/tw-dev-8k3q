@@ -32,12 +32,12 @@ func _ready() -> void:
 	shade.material = sm
 	root.add_child(shade)
 	# header
-	var head := UI.vbox(0)
+	var head = UI.vbox(0)
 	head.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	head.offset_top = 60
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(head)
-	var title := UI.label("TIDEWARDEN", 84, UI.GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var title = UI.label("TIDEWARDEN", 84, UI.GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
 	title.add_theme_constant_override("outline_size", 14)
 	title.add_theme_color_override("font_outline_color", Color(0.02, 0.08, 0.1, 0.9))
 	head.add_child(title)
@@ -73,7 +73,7 @@ func _ready() -> void:
 	bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bar.offset_top = -150
 	root.add_child(bar)
-	var hb := UI.hbox(4)
+	var hb = UI.hbox(4)
 	hb.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_child(hb)
 	for tb in [["dive", "Dive", "dive"], ["gear", "Gear", "helm"], ["shrine", "Shrine", "shrine"], ["codex", "Codex", "codex"], ["feats", "Feats", "feats"]]:
@@ -144,9 +144,9 @@ func build_backdrop() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	for i in 9:
-		var r := Models.make("rock", models, "", B)
-		var a := rng.randf_range(0, TAU)
-		var dist := rng.randf_range(3.0, 9.0)
+		var r = Models.make("rock", models, "", B)
+		var a = rng.randf_range(0, TAU)
+		var dist = rng.randf_range(3.0, 9.0)
 		r.position = Vector3(cos(a) * dist, 0, -abs(sin(a)) * dist - 1.0)
 		r.scale *= rng.randf_range(0.8, 2.2)
 		r.rotation.y = rng.randf() * TAU
@@ -188,11 +188,11 @@ func show_tab(id: String) -> void:
 		"settings": tab_settings()
 
 func section(txt: String) -> void:
-	var l := UI.label(txt, 30, UI.DIM, true)
+	var l = UI.label(txt, 30, UI.DIM, true)
 	body.add_child(l)
 
 func toast(txt: String) -> void:
-	var l := UI.label(txt, 32, UI.GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
+	var l = UI.label(txt, 32, UI.GOLD, true, HORIZONTAL_ALIGNMENT_CENTER)
 	l.set_anchors_preset(Control.PRESET_CENTER)
 	l.offset_left = -340
 	l.offset_right = 340
@@ -201,7 +201,7 @@ func toast(txt: String) -> void:
 	l.add_theme_color_override("font_outline_color", Color(0, 0.05, 0.08))
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(l)
-	var tw := create_tween()
+	var tw = create_tween()
 	tw.tween_interval(1.4)
 	tw.tween_property(l, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(l.queue_free)
@@ -215,20 +215,20 @@ func tab_dive() -> void:
 	if r is Dictionary and r.has("lv"):
 		var lv := int(r.lv)
 		body.add_child(UI.button("Continue: %s, floor %d" % [D.LEVELS[lv].n, int(r.floor)], func(): main.start_level(lv, true), "gold"))
-	var sel := clampi(int(Save.d.lv.sel), 0, D.LEVELS.size() - 1)
+	var sel = clampi(int(Save.d.lv.sel), 0, D.LEVELS.size() - 1)
 	var g := -1
 	for i in D.LEVELS.size():
 		var L: Dictionary = D.LEVELS[i]
 		if L.g != g:
 			g = L.g
 			section(D.GROUPS[g].n)
-		var ok := unlocked(i)
+		var ok = unlocked(i)
 		var done: bool = Save.d.lv.done.has(str(i))
-		var tag := "Cleared" if done else ("%d floors, %d bosses" % [L.floors, L.bf.size()] if ok else "Locked")
-		var desc := "Clear %s to open." % D.LEVELS[i - 1].n if not ok else "Bosses: " + ", ".join(L.bf.values().map(func(b): return D.foe_name(b, D.GROUPS[L.g].skin)))
-		var col := UI.GOLD if i == sel else (UI.ACCENT if ok else UI.DIM)
-		var ii := i
-		var c := UI.card(L.n, tag, desc, col, "dive", func():
+		var tag = "Cleared" if done else ("%d floors, %d bosses" % [L.floors, L.bf.size()] if ok else "Locked")
+		var desc = "Clear %s to open." % D.LEVELS[i - 1].n if not ok else "Bosses: " + ", ".join(L.bf.values().map(func(b): return D.foe_name(b, D.GROUPS[L.g].skin)))
+		var col = UI.GOLD if i == sel else (UI.ACCENT if ok else UI.DIM)
+		var ii = i
+		var c = UI.card(L.n, tag, desc, col, "dive", func():
 			if not unlocked(ii):
 				toast("Locked")
 				return
@@ -248,16 +248,16 @@ func tab_gear() -> void:
 		var g: Dictionary = D.gear(Save.d.gear.eq.get(s[0], ""))
 		body.add_child(UI.card(g.n, s[1] + " · " + D.RARITY[g.r], D.gear_text(g), D.RCOL[g.r], s[0], func(): gear_slot(s[0])))
 	section("Salvage crates")
-	var row := UI.hbox(14)
+	var row = UI.hbox(14)
 	body.add_child(row)
-	var b1 := UI.button("Open 1  (%d)" % D.PULL1, func(): do_pull(1, D.PULL1), "gold")
+	var b1 = UI.button("Open 1  (%d)" % D.PULL1, func(): do_pull(1, D.PULL1), "gold")
 	b1.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(b1)
-	var b10 := UI.button("Open 10  (%d)" % D.PULL10, func(): do_pull(10, D.PULL10), "gold")
+	var b10 = UI.button("Open 10  (%d)" % D.PULL10, func(): do_pull(10, D.PULL10), "gold")
 	b10.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(b10)
 	body.add_child(UI.label("Common %d%%  Rare %d%%  Epic %d%%  Legendary %d%%. Ten crates always include a Rare or better. Repeats give pearls back." % D.GODDS, 24, UI.DIM))
-	var left := Save.bonus_left()
+	var left = Save.bonus_left()
 	body.add_child(UI.button("Daily bonus: +50 pearls  (%d left today)" % left if left > 0 else "Daily bonus used up, back tomorrow", func():
 		if Save.claim_bonus():
 			Sfx.play("coin")
@@ -271,9 +271,9 @@ func gear_slot(slot: String) -> void:
 			continue
 		var own: bool = Save.d.gear.own.has(g.id)
 		var eq: bool = Save.d.gear.eq.get(slot, "") == g.id
-		var tag := "Equipped" if eq else (D.RARITY[g.r] if own else ("From a boss" if g.has("boss") else "Not found yet"))
+		var tag = "Equipped" if eq else (D.RARITY[g.r] if own else ("From a boss" if g.has("boss") else "Not found yet"))
 		var gg: Dictionary = g
-		var c := UI.card(g.n if own else "???", tag, D.gear_text(g) if own else D.RARITY[g.r] + " gear.", D.RCOL[g.r], slot, func():
+		var c = UI.card(g.n if own else "???", tag, D.gear_text(g) if own else D.RARITY[g.r] + " gear.", D.RCOL[g.r], slot, func():
 			if not Save.d.gear.own.has(gg.id):
 				return
 			Save.d.gear.eq[slot] = gg.id
@@ -307,7 +307,7 @@ func do_pull(n: int, cost: int) -> void:
 func tab_shrine() -> void:
 	section("Permanent upgrades")
 	for u in D.UPGRADES:
-		var lv := Save.up(u.id)
+		var lv = Save.up(u.id)
 		var maxed: bool = lv >= u.cost.size()
 		var cost: int = 0 if maxed else int(u.cost[lv])
 		var uu: Dictionary = u
@@ -335,8 +335,8 @@ func tab_codex() -> void:
 			continue
 		var f: Dictionary = D.FOES[k]
 		var seen: bool = Save.d.seen.has(k)
-		var tag := ("Boss · %d health" % f.hp) if f.get("boss", false) else ("%d health" % f.hp)
-		var c := UI.card(f.n if seen else "???", tag if seen else "Not met yet", f.d if seen else "Dive deeper to meet it.", UI.RED if f.get("boss", false) else UI.ACCENT, "codex", func(): pass)
+		var tag = ("Boss · %d health" % f.hp) if f.get("boss", false) else ("%d health" % f.hp)
+		var c = UI.card(f.n if seen else "???", tag if seen else "Not met yet", f.d if seen else "Dive deeper to meet it.", UI.RED if f.get("boss", false) else UI.ACCENT, "codex", func(): pass)
 		if not seen:
 			c.modulate = Color(1, 1, 1, 0.45)
 		body.add_child(c)
@@ -346,7 +346,7 @@ func tab_feats() -> void:
 	section("Feats earned: %d / %d" % [Save.d.feats.size(), D.FEATS.size()])
 	for f in D.FEATS:
 		var got: bool = Save.d.feats.has(f.id)
-		var c := UI.card(f.n, ("Earned" if got else "+%d pearls" % f.p), f.d, UI.GOLD if got else UI.DIM, "feats", func(): pass)
+		var c = UI.card(f.n, ("Earned" if got else "+%d pearls" % f.p), f.d, UI.GOLD if got else UI.DIM, "feats", func(): pass)
 		if not got:
 			c.modulate = Color(1, 1, 1, 0.6)
 		body.add_child(c)
@@ -366,11 +366,11 @@ func tab_settings() -> void:
 			Save.persist())
 		body.add_child(cb)
 	section("Graphics")
-	var row := UI.hbox(10)
+	var row = UI.hbox(10)
 	body.add_child(row)
 	for q in [[0, "Low"], [1, "Medium"], [2, "High"]]:
 		var qq: int = q[0]
-		var b := UI.button(q[1], func():
+		var b = UI.button(q[1], func():
 			o.quality = qq
 			Save.persist()
 			show_tab("settings"), "gold" if int(o.get("quality", 2)) == qq else "ghost")
@@ -387,13 +387,13 @@ class TabButton extends Button:
 		flat = true
 		focus_mode = Control.FOCUS_NONE
 	func _draw() -> void:
-		var c := UI.GOLD if on else UI.DIM
+		var c = UI.GOLD if on else UI.DIM
 		var ic := Rect2(size.x / 2 - 26, 8, 52, 52)
 		Icon.draw_kind(self, kind, ic, c)
 		UI.fonts()
 		var f: Font = UI.font_b
 		var fs := 24
-		var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var w = f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		draw_string(f, Vector2((size.x - w) / 2, 98), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, c)
 		if on:
 			draw_rect(Rect2(size.x / 2 - 30, size.y - 8, 60, 5), c)

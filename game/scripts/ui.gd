@@ -115,7 +115,7 @@ static func card(title: String, tag: String, desc: String, col: Color, icon_kind
 	b.add_theme_stylebox_override("normal", box(Color(0.06, 0.18, 0.24, 0.97), 26, col, 4, true))
 	b.add_theme_stylebox_override("hover", box(Color(0.08, 0.22, 0.29, 0.97), 26, col, 4, true))
 	b.add_theme_stylebox_override("pressed", box(Color(0.1, 0.28, 0.35, 0.97), 26, col, 5))
-	var h := hbox(20)
+	var h = hbox(20)
 	h.set_anchors_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 22
 	h.offset_right = -22
@@ -129,12 +129,12 @@ static func card(title: String, tag: String, desc: String, col: Color, icon_kind
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)
-	var v := vbox(4)
+	var v = vbox(4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var t := label(title, 34, col.lerp(Color.WHITE, 0.35), true)
-	var tg := label(tag.to_upper(), 20, DIM, true)
-	var d := label(desc, 26, TEXT)
+	var t = label(title, 34, col.lerp(Color.WHITE, 0.35), true)
+	var tg = label(tag.to_upper(), 20, DIM, true)
+	var d = label(desc, 26, TEXT)
 	for x in [t, tg, d]:
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(x)
@@ -152,7 +152,7 @@ static func bar(col: Color, h: float = 26) -> ProgressBar:
 	p.show_percentage = false
 	p.custom_minimum_size = Vector2(0, h)
 	p.add_theme_stylebox_override("background", box(Color(0.02, 0.06, 0.08, 0.85), int(h / 2), Color(0, 0, 0, 0.6), 2))
-	var f := box(col, int(h / 2))
+	var f = box(col, int(h / 2))
 	f.content_margin_left = 0
 	f.content_margin_right = 0
 	f.content_margin_top = 0

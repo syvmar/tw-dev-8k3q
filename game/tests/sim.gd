@@ -22,14 +22,14 @@ func _ready() -> void:
 			while secs < 1500.0 and r.state != "dead" and r.state != "clear":
 				r.sim(10.0)
 				secs += 10.0
-			var ms := (Time.get_ticks_usec() - t0) / 1000.0
+			var ms = (Time.get_ticks_usec() - t0) / 1000.0
 			var line := "SIM level=%d run=%d result=%s floor=%d/%d game_time=%ds player_lv=%d kills=%d skills=%d relics=%d cpu_per_sim_sec=%.2fms" % [
 				p[0], k, r.state, r.floor_i, r.L.floors, int(r.time), r.P.lvl, r.stats.kills, r.P.sk.size(), r.P.rel.size(), ms / max(1.0, r.time)]
 			print(line)
 			out.append(line)
 			r.queue_free()
 			await get_tree().process_frame
-	var f := FileAccess.open("user://sim.txt", FileAccess.WRITE)
+	var f = FileAccess.open("user://sim.txt", FileAccess.WRITE)
 	f.store_string("\n".join(out))
 	print("SIM DONE")
 	get_tree().quit()

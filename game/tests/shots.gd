@@ -42,6 +42,6 @@ func wait(s: float) -> void:
 
 func shot(n: String) -> void:
 	await RenderingServer.frame_post_draw
-	var img := get_viewport().get_texture().get_image()
+	var img = get_viewport().get_texture().get_image()
 	img.save_png(dir + "/" + n + ".png")
 	print("SHOT ", n)

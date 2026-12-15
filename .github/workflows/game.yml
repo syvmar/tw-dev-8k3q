@@ -54,7 +54,7 @@ jobs:
         run: timeout 600 ~/godot/godot --headless --path game --import 2>&1 | tail -40 || true
       - name: Bot test (headless)
         run: |
-          timeout 900 ~/godot/godot --headless --path game -- --sim 2>&1 | grep -v "^$" | tail -80 | tee sim.log
+          timeout 600 ~/godot/godot --headless --path game -- --sim 2>&1 | grep -v "^$" | tail -80 | tee sim.log
           grep -q "SIM DONE" sim.log
       - name: Screenshots (virtual display)
         run: |

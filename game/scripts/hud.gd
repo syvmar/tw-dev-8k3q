@@ -22,8 +22,8 @@ var fps_lbl: Label
 # joystick
 var stick_on := false
 var stick_id := -1
-var stick_c := Vector2.ZERO
-var stick_p := Vector2.ZERO
+var stick_c = Vector2.ZERO
+var stick_p = Vector2.ZERO
 var stick_node: Control
 
 func _ready() -> void:
@@ -43,17 +43,17 @@ func _ready() -> void:
 	hurt.material = hm
 	root.add_child(hurt)
 	# top bar
-	var top := UI.vbox(8)
+	var top = UI.vbox(8)
 	top.set_anchors_preset(Control.PRESET_TOP_WIDE)
 	top.offset_left = 24
 	top.offset_right = -24
 	top.offset_top = 40
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
-	var row := UI.hbox(14)
+	var row = UI.hbox(14)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(row)
-	var hpv := UI.vbox(4)
+	var hpv = UI.vbox(4)
 	hpv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hpv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(hpv)
@@ -63,7 +63,7 @@ func _ready() -> void:
 	hp_lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hp_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hp_bar.add_child(hp_lbl)
-	var xrow := UI.hbox(10)
+	var xrow = UI.hbox(10)
 	xrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hpv.add_child(xrow)
 	lv_lbl = UI.label("Lv 1", 24, UI.GOLD, true)
@@ -77,7 +77,7 @@ func _ready() -> void:
 	pause.custom_minimum_size = Vector2(96, 96)
 	pause.pressed.connect(func(): open_pause())
 	row.add_child(pause)
-	var info := UI.hbox(10)
+	var info = UI.hbox(10)
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(info)
 	floor_lbl = UI.label("", 26, UI.DIM, true)
@@ -186,7 +186,7 @@ func hurt_flash(k: float) -> void:
 	Sfx.play("hurt", -4.0)
 
 func fade(mid: Callable) -> void:
-	var tw := create_tween()
+	var tw = create_tween()
 	tw.tween_property(fader, "color:a", 1.0, 0.35)
 	tw.tween_callback(mid)
 	tw.tween_property(fader, "color:a", 0.0, 0.45)
@@ -208,12 +208,12 @@ func _input(e: InputEvent) -> void:
 			run.joy = Vector2.ZERO
 	elif e is InputEventScreenDrag and e.index == stick_id:
 		stick_p = e.position
-		var d := stick_p - stick_c
+		var d = stick_p - stick_c
 		var maxr := 110.0
 		if d.length() > maxr:
 			stick_c = stick_p - d.normalized() * maxr
 			d = stick_p - stick_c
-		var v := d / maxr
+		var v = d / maxr
 		run.joy = v if v.length() > 0.12 else Vector2.ZERO
 	elif e is InputEventKey:
 		var k := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
@@ -248,7 +248,7 @@ func _modal_base(title: String, sub: String = "") -> VBoxContainer:
 	sc.offset_bottom = -60
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	dim.add_child(sc)
-	var v := UI.vbox(22)
+	var v = UI.vbox(22)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sc.add_child(v)
 	v.add_child(UI.label(title, 56, UI.GOLD, true, HORIZONTAL_ALIGNMENT_CENTER))
@@ -266,11 +266,11 @@ func close_modal() -> void:
 func show_pick(why: String, opts: Array, cb: Callable) -> void:
 	var title := {"level": "Level up!", "boss": "Boss trophy", "start": "Choose your first skill"}.get(why, "Choose")
 	var sub := {"level": "Pick one.", "boss": "Pick a reward, then dive on.", "start": "It fires by itself as you swim."}.get(why, "")
-	var v := _modal_base(title, sub)
+	var v = _modal_base(title, sub)
 	Sfx.play("level")
 	for o in opts:
 		var t: Dictionary = run.option_text(o)
-		var col := UI.ACCENT
+		var col = UI.ACCENT
 		if o.kind == "relic":
 			col = D.RCOL[t.get("r", 0)]
 		elif o.kind == "skill":
@@ -284,7 +284,7 @@ func open_pause() -> void:
 	if run.state != "play":
 		return
 	run.state = "pause"
-	var v := _modal_base("Paused", run.L.n + "  ·  Floor %d" % run.floor_i)
+	var v = _modal_base("Paused", run.L.n + "  ·  Floor %d" % run.floor_i)
 	var info := ""
 	for k in run.P.sk:
 		var lv := []
@@ -309,9 +309,9 @@ func back() -> void:
 		open_pause()
 
 func show_result(win: bool) -> void:
-	var title := "Level cleared!" if win else "You fell"
-	var sub := (run.L.n + " is done. The next level is open.") if win else ("Floor %d of %d. The level starts over." % [run.floor_i, run.L.floors])
-	var v := _modal_base(title, sub)
+	var title = "Level cleared!" if win else "You fell"
+	var sub = (run.L.n + " is done. The next level is open.") if win else ("Floor %d of %d. The level starts over." % [run.floor_i, run.L.floors])
+	var v = _modal_base(title, sub)
 	Sfx.play("level" if win else "hurt")
 	var s: Dictionary = run.stats
 	v.add_child(UI.label("Enemies defeated: %d\nPearls earned: %d\nLevel reached: %d" % [s.kills, s.pearls, run.P.lvl], 30, UI.TEXT, false, HORIZONTAL_ALIGNMENT_CENTER))

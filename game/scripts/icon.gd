@@ -10,19 +10,19 @@ func _draw() -> void:
 
 static func draw_kind(ci: CanvasItem, kind: String, rect: Rect2, col: Color) -> void:
 	var s: float = min(rect.size.x, rect.size.y)
-	var c := rect.position + rect.size * 0.5
-	var r := s * 0.46
+	var c = rect.position + rect.size * 0.5
+	var r = s * 0.46
 	# badge
 	ci.draw_circle(c, r, Color(col.r * 0.18, col.g * 0.18, col.b * 0.22, 0.95))
 	ci.draw_arc(c, r, 0, TAU, 48, col, s * 0.045, true)
 	ci.draw_arc(c, r * 0.82, 0, TAU, 48, Color(col.r, col.g, col.b, 0.25), s * 0.02, true)
-	var k := col.lerp(Color.WHITE, 0.4)
-	var w := s * 0.06
+	var k = col.lerp(Color.WHITE, 0.4)
+	var w = s * 0.06
 	match kind:
 		"blade":
 			for i in 3:
-				var a := TAU * i / 3.0
-				var p := c + Vector2(cos(a), sin(a)) * r * 0.45
+				var a = TAU * i / 3.0
+				var p = c + Vector2(cos(a), sin(a)) * r * 0.45
 				var pts := PackedVector2Array([p + Vector2(cos(a + 1.6), sin(a + 1.6)) * r * 0.32, p + Vector2(cos(a), sin(a)) * r * 0.1, p + Vector2(cos(a - 0.4), sin(a - 0.4)) * r * 0.3])
 				ci.draw_colored_polygon(pts, k)
 			ci.draw_circle(c, r * 0.14, k)
@@ -40,7 +40,7 @@ static func draw_kind(ci: CanvasItem, kind: String, rect: Rect2, col: Color) -> 
 			ci.draw_colored_polygon(pts, k)
 		"shove":
 			for i in 3:
-				var y := (i - 1) * r * 0.35
+				var y = (i - 1) * r * 0.35
 				ci.draw_arc(c + Vector2(-r * 0.3, y), r * 0.45, -0.7, 0.7, 16, k, w, true)
 		"bomb":
 			ci.draw_circle(c + Vector2(0, r * 0.1), r * 0.42, k)
@@ -78,8 +78,8 @@ static func draw_kind(ci: CanvasItem, kind: String, rect: Rect2, col: Color) -> 
 		"feats":
 			var pts := PackedVector2Array()
 			for i in 10:
-				var a := -PI * 0.5 + TAU * i / 10.0
-				var rr := r * (0.55 if i % 2 == 0 else 0.24)
+				var a = -PI * 0.5 + TAU * i / 10.0
+				var rr = r * (0.55 if i % 2 == 0 else 0.24)
 				pts.append(c + Vector2(cos(a), sin(a)) * rr)
 			ci.draw_colored_polygon(pts, k)
 		_:
