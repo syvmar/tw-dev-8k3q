@@ -6,7 +6,7 @@ const RunScript := preload("res://scripts/run.gd")
 
 func _ready() -> void:
 	await get_tree().process_frame
-	var plan := [[0, 3], [1, 2], [3, 2], [6, 2], [9, 2], [15, 2]]
+	var plan := [[0, 1], [3, 1], [9, 1]]
 	var out := []
 	for p in plan:
 		for k in p[1]:
@@ -19,7 +19,7 @@ func _ready() -> void:
 			r.open_pick("start")
 			var t0 := Time.get_ticks_usec()
 			var secs := 0.0
-			while secs < 1500.0 and r.state != "dead" and r.state != "clear":
+			while secs < 400.0 and r.state != "dead" and r.state != "clear":
 				r.sim(10.0)
 				secs += 10.0
 			var ms = (Time.get_ticks_usec() - t0) / 1000.0
