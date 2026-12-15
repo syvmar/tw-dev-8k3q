@@ -1,78 +1,101 @@
-# Reef crab: knobbly carapace, big pincers, jointed legs, eye stalks.
+# Reef crab: one sculpted body (voxel-fused), serrated carapace, heavy claws,
+# four pairs of jointed walking legs, glossy eyes on short stalks.
 import math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 
-def build(shell=(0.78, 0.2, 0.07), under=(0.95, 0.75, 0.55), tip=(0.12, 0.05, 0.05)):
-    sh = mat('crab_shell', shell, rough=0.35, coat=0.6, var=0.45, var_scale=7, color2=(shell[0] * 0.45, shell[1] * 0.3, shell[2] * 0.4), bump=0.25, bump_scale=40, sss=0.1)
-    un = mat('crab_under', under, rough=0.5, var=0.3, var_scale=10, sss=0.2)
-    tp = mat('crab_tip', tip, rough=0.25, coat=0.6)
-    eye = mat('crab_eye', (0.01, 0.01, 0.012), rough=0.05, coat=1.0)
+SHELL = (0.46, 0.06, 0.025)
+LEG = (0.56, 0.1, 0.04)
+CLAW = (0.5, 0.07, 0.03)
+TIP = (0.05, 0.025, 0.025)
+UNDER = (0.86, 0.6, 0.42)
+
+def build(shell=SHELL, leg=LEG, claw=CLAW, tip=TIP, under=UNDER, name='crab'):
     parts = []
-    z0 = 0.42
-    # carapace: domed oval with knobs, rim and front notches
-    body = sphere('carapace', (0, 0, z0), (0.6, 0.46, 0.24), 48, 24, m=sh)
-    displace(body, strength=0.04, size=0.12, kind='VORONOI')
-    subd(body, 1)
-    parts.append(body)
-    belly = sphere('belly', (0, 0.0, z0 - 0.08), (0.5, 0.38, 0.14), 40, 20, m=un)
-    parts.append(belly)
-    # rim spikes along the front edge
-    for i in range(7):
-        a = math.radians(-150 + i * 20)
-        x, y = math.cos(a) * 0.58, math.sin(a) * 0.44
-        if y > -0.05:
-            continue
-        sp = tube('spike', [(x, y, z0), (x * 1.12, y * 1.12, z0 + 0.03)], [0.045, 0.006], m=sh, subd=1)
-        parts.append(sp)
-    # top knobs
-    for (x, y) in [(-0.2, -0.1), (0.2, -0.1), (0, 0.08), (-0.3, 0.12), (0.3, 0.12), (0, -0.22)]:
-        parts.append(sphere('knob', (x, y, z0 + 0.2), (0.07, 0.06, 0.05), 16, 8, m=sh))
-    # eye stalks
+    z0 = 0.4
+    # carapace: wide oval, flattened, rear taper, granular surface
+    cara = sphere('cara', (0, 0, z0), (0.56, 0.4, 0.17), 64, 32)
+    displace(cara, strength=0.018, size=0.05, kind='VORONOI')
+    parts.append(paint(cara, shell))
+    rear = sphere('rear', (0, 0.14, z0 - 0.02), (0.4, 0.3, 0.14), 48, 24)
+    parts.append(paint(rear, shell))
+    # brow between the eyes
+    brow = sphere('brow', (0, -0.34, z0 + 0.03), (0.2, 0.08, 0.07), 32, 16)
+    parts.append(paint(brow, shell))
+    # serrated front-lateral margin: 5 teeth each side
     for sx in (-1, 1):
-        parts.append(tube('stalk', [(sx * 0.12, -0.36, z0 + 0.08), (sx * 0.15, -0.42, z0 + 0.22)], [0.035, 0.028], m=un, subd=1))
-        parts.append(sphere('eye', (sx * 0.15, -0.43, z0 + 0.25), 0.05, 20, 10, m=eye))
-        parts.append(sphere('eye_hl', (sx * 0.15 - 0.015, -0.47, z0 + 0.27), 0.012, 8, 6,
-                            m=mat('eye_spec', (1, 1, 1), emit=(1, 1, 1), emit_str=3)))
+        for i in range(5):
+            a = math.radians(-160 + i * 17) if sx < 0 else math.radians(-20 - i * 17)
+            x, y = math.cos(a) * 0.55, math.sin(a) * 0.39
+            ox, oy = math.cos(a) * 0.68, math.sin(a) * 0.48
+            t = tube('tooth', [(x, y, z0 + 0.01), (ox, oy, z0 + 0.03)], [0.05, 0.018], subd=1)
+            parts.append(paint(t, shell))
+    # sternum (underside)
+    st = sphere('sternum', (0, 0.02, z0 - 0.1), (0.42, 0.3, 0.1), 48, 24)
+    parts.append(paint(st, under))
     # mouth plates
-    parts.append(box('mouth', (0, -0.42, z0 - 0.02), (0.18, 0.05, 0.1), bevel=0.02, m=un))
-    # pincers
+    mp = sphere('mouth', (0, -0.33, z0 - 0.07), (0.14, 0.07, 0.07), 24, 12)
+    parts.append(paint(mp, under))
+    # eye stalks (fused) + eyes (separate, glossy)
+    eyes = []
+    em = mat('crab_eye', (0.01, 0.01, 0.012), rough=0.04, coat=1.0)
     for sx in (-1, 1):
-        arm = tube('arm', [(sx * 0.4, -0.25, z0), (sx * 0.62, -0.42, z0 + 0.05), (sx * 0.58, -0.68, z0 + 0.12)],
-                   [0.08, 0.075, 0.08], m=sh, subd=2)
-        parts.append(arm)
-        palm = sphere('palm', (sx * 0.55, -0.82, z0 + 0.15), (0.17, 0.22, 0.14), 32, 16, rot=(0.2, 0, sx * 0.25), m=sh)
-        displace(palm, strength=0.02, size=0.08, kind='VORONOI')
-        parts.append(palm)
-        fixed = tube('claw_fixed', [(sx * 0.6, -0.98, z0 + 0.12), (sx * 0.62, -1.14, z0 + 0.1), (sx * 0.56, -1.26, z0 + 0.09)],
-                     [(0.07, 0.06), (0.05, 0.045), (0.01, 0.01)], m=sh, subd=2)
-        mov = tube('claw_move', [(sx * 0.48, -0.96, z0 + 0.22), (sx * 0.46, -1.1, z0 + 0.25), (sx * 0.52, -1.22, z0 + 0.2)],
-                   [(0.06, 0.05), (0.045, 0.04), (0.01, 0.01)], m=sh, subd=2)
-        parts += [fixed, mov]
-        parts.append(sphere('claw_tip', (sx * 0.56, -1.25, z0 + 0.09), 0.025, 10, 6, m=tp))
-        parts.append(sphere('claw_tip2', (sx * 0.52, -1.21, z0 + 0.2), 0.022, 10, 6, m=tp))
-        # teeth along the fixed finger
-        for t in range(3):
-            parts.append(sphere('tooth', (sx * (0.58 - t * 0.005), -1.02 - t * 0.07, z0 + 0.17), 0.022, 8, 6, m=un))
-    # walking legs: 3 per side, three segments each
+        s = tube('stalk', [(sx * 0.11, -0.33, z0 + 0.04), (sx * 0.14, -0.4, z0 + 0.13)], [0.035, 0.03], subd=1)
+        parts.append(paint(s, under))
+        eyes.append(sphere('eye', (sx * 0.145, -0.415, z0 + 0.155), 0.048, 24, 12, m=em))
+    # chelipeds
     for sx in (-1, 1):
-        for i, oy in enumerate((-0.12, 0.08, 0.26)):
-            a = math.radians(-20 + i * 25)
-            bx = sx * 0.5
-            k1 = (sx * (0.85 + 0.03 * i), oy + 0.05 * i, z0 + 0.22)
-            k2 = (sx * (1.08 + 0.02 * i), oy + 0.08 * i + 0.03, z0 - 0.12)
-            tipp = (sx * (1.16 + 0.02 * i), oy + 0.1 * i + 0.05, 0.02)
-            leg = tube('leg', [(bx, oy, z0 - 0.02), k1, k2, tipp], [0.06, 0.05, 0.038, 0.008], m=sh, subd=2)
-            parts.append(leg)
-            parts.append(sphere('leg_tip', tipp, 0.016, 8, 6, m=tp))
-    return parts
+        arm = tube('arm', [(sx * 0.36, -0.24, z0 - 0.06), (sx * 0.6, -0.36, z0 + 0.02),
+                            (sx * 0.64, -0.56, z0 + 0.06)], [(0.075, 0.06), (0.07, 0.058), (0.08, 0.07)], subd=2)
+        parts.append(paint(arm, claw))
+        # spines on the arm
+        for k in range(3):
+            p0 = (sx * (0.45 + k * 0.06), -0.3 - k * 0.03, z0 + 0.03)
+            sp = tube('armspine', [p0, (p0[0] + sx * 0.02, p0[1] - 0.04, p0[2] + 0.06)], [0.025, 0.008], subd=1)
+            parts.append(paint(sp, claw))
+        palm = sphere('palm', (sx * 0.55, -0.8, z0 + 0.1), (0.16, 0.25, 0.135), 48, 24, rot=(0.15, 0, sx * 0.3))
+        displace(palm, strength=0.012, size=0.04, kind='VORONOI')
+        parts.append(paint(palm, claw))
+        # ridge along the palm top
+        rg = tube('ridge', [(sx * 0.56, -0.66, z0 + 0.22), (sx * 0.5, -0.92, z0 + 0.22)], [0.03, 0.02], subd=1)
+        parts.append(paint(rg, claw))
+        fixed = tube('fixed', [(sx * 0.47, -0.98, z0 + 0.06), (sx * 0.42, -1.14, z0 + 0.06), (sx * 0.34, -1.24, z0 + 0.08)],
+                     [(0.065, 0.05), (0.045, 0.04), (0.02, 0.02)], subd=2)
+        parts.append(paint(fixed, claw))
+        mov = tube('dactyl', [(sx * 0.55, -1.0, z0 + 0.17), (sx * 0.5, -1.15, z0 + 0.2), (sx * 0.38, -1.25, z0 + 0.14)],
+                   [(0.055, 0.045), (0.04, 0.035), (0.02, 0.02)], subd=2)
+        parts.append(paint(mov, claw))
+        for (p, r) in [((sx * 0.345, -1.24, z0 + 0.08), 0.03), ((sx * 0.385, -1.25, z0 + 0.14), 0.03)]:
+            parts.append(paint(sphere('fingertip', p, r, 16, 8), tip))
+        # little teeth on the cutting edge
+        for k in range(3):
+            q = (sx * (0.44 - k * 0.025), -1.04 - k * 0.06, z0 + 0.11)
+            parts.append(paint(sphere('ctooth', q, 0.022, 12, 6), (0.8, 0.55, 0.4)))
+    # four pairs of walking legs, flattened segments, bending down to points
+    for sx in (-1, 1):
+        for i, oy in enumerate((-0.16, -0.02, 0.12, 0.25)):
+            back = i * 0.09
+            c0 = (sx * 0.38, oy, z0 - 0.07)
+            k1 = (sx * 0.74, oy + back * 0.6, z0 + 0.12)
+            k2 = (sx * 0.98, oy + back * 1.2 + 0.02, z0 - 0.06)
+            k3 = (sx * 1.06, oy + back * 1.5 + 0.06, 0.03)
+            lg = tube('leg', [c0, k1, k2, k3], [(0.06, 0.045), (0.055, 0.04), (0.04, 0.032), (0.016, 0.016)], subd=2)
+            parts.append(paint(lg, leg))
+            # joint knuckles
+            parts.append(paint(sphere('knuckle', k1, 0.058, 16, 8), leg))
+            parts.append(paint(sphere('knuckle', k2, 0.044, 16, 8), leg))
+            parts.append(paint(sphere('ltip', k3, 0.022, 12, 6), tip))
+    body = fuse(parts, name, voxel=0.011, smooth_iter=4, subd_lv=1)
+    m = creature_mat(name + '_mat', rough=0.32, coat=0.75, var=0.45, var_scale=5.5, bump=0.22, bump_scale=55,
+                     under=under, under_mix=0.75)
+    set_mat(body, m)
+    return [body] + eyes
 
 if __name__ == '__main__':
-    import os
     out = args()[0]
     reset()
     build()
-    studio(target=(0, -0.3, 0.35), dist=4.0)
+    studio(target=(0, -0.35, 0.3), dist=3.8)
     os.makedirs(out, exist_ok=True)
-    shoot(os.path.join(out, 'crab_front.png'), yaw=-30, pitch=22)
-    shoot(os.path.join(out, 'crab_game.png'), yaw=-15, pitch=52, dist=4.6)
+    shoot(os.path.join(out, 'crab_front.png'), yaw=-32, pitch=24)
+    shoot(os.path.join(out, 'crab_game.png'), yaw=-15, pitch=55, dist=4.4)

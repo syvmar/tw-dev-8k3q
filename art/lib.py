@@ -326,12 +326,17 @@ def look_rot(direction):
     return d.to_track_quat('Z', 'Y').to_euler()
 
 # ---------- studio ----------
-def studio(target=(0, 0, 0.8), dist=4.0, size=1024, samples=96, bg=(0.02, 0.07, 0.09), ortho=None):
+def studio(target=(0, 0, 0.8), dist=4.0, size=900, samples=40, bg=(0.02, 0.07, 0.09), ortho=None):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.cycles.samples = samples
     sc.cycles.use_denoising = True
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.03
+    sc.cycles.max_bounces = 6
+    sc.cycles.transmission_bounces = 4
+    sc.render.threads_mode = 'AUTO'
     sc.render.resolution_x = size
     sc.render.resolution_y = size
     sc.render.film_transparent = False
@@ -392,7 +397,10 @@ def shoot(path, yaw=30, pitch=18, dist=None):
     co.location = pos
     co.rotation_euler = (t - pos).to_track_quat('-Z', 'Y').to_euler()
     sc.render.filepath = path
+    import time
+    t0 = time.time()
     bpy.ops.render.render(write_still=True)
+    print('RENDERED', path, round(time.time() - t0, 1), 's', flush=True)
 
 def export_glb(path, objs=None):
     for o in bpy.context.selected_objects:
@@ -402,3 +410,147 @@ def export_glb(path, objs=None):
             o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=bool(objs),
                               export_apply=True, export_yup=True)
+
+# ---------- sculpt-style fusing ----------
+def paint(ob, color, name='Col'):
+    """Store a flat colour on every face corner (used to keep part colours
+    through a voxel remesh)."""
+    apply_mods(ob)
+    me = ob.data
+    if name in me.color_attributes:
+        me.color_attributes.remove(me.color_attributes[name])
+    a = me.color_attributes.new(name, 'FLOAT_COLOR', 'CORNER')
+    c = (*color, 1.0) if len(color) == 3 else color
+    for d in a.data:
+        d.color = c
+    return ob
+
+def fuse(parts, name, voxel=0.012, smooth_iter=6, subd_lv=1, adapt=0.0):
+    """Melt many parts into one seamless sculpt-like surface (voxel remesh),
+    carrying each part's painted colour over."""
+    for p in parts:
+        apply_mods(p)
+    # source copy for colour transfer
+    src_parts = []
+    for p in parts:
+        c = p.copy()
+        c.data = p.data.copy()
+        link(c)
+        src_parts.append(c)
+    activate(src_parts[0])
+    for o in src_parts[1:]:
+        o.select_set(True)
+    bpy.ops.object.join()
+    src = bpy.context.view_layer.objects.active
+    src.name = name + '_src'
+    activate(parts[0])
+    for o in parts[1:]:
+        o.select_set(True)
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.name = name
+    activate(ob)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    activate(src)
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    rm = ob.modifiers.new('remesh', 'REMESH')
+    rm.mode = 'VOXEL'
+    rm.voxel_size = voxel
+    rm.adaptivity = adapt
+    apply_mods(ob)
+    if 'Col' not in ob.data.color_attributes:
+        ob.data.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    dt = ob.modifiers.new('dt', 'DATA_TRANSFER')
+    dt.object = src
+    dt.use_loop_data = True
+    dt.data_types_loops = {'COLOR_CORNER'}
+    dt.loop_mapping = 'POLYINTERP_NEAREST'
+    apply_mods(ob)
+    bpy.data.objects.remove(src, do_unlink=True)
+    if smooth_iter:
+        cs = ob.modifiers.new('cs', 'CORRECTIVE_SMOOTH')
+        cs.iterations = smooth_iter
+        cs.smooth_type = 'LENGTH_WEIGHTED'
+        cs.use_only_smooth = True
+    if subd_lv:
+        subd(ob, subd_lv)
+    smooth(ob)
+    return ob
+
+def creature_mat(name, rough=0.4, coat=0.5, var=0.35, var_scale=8.0, bump=0.3, bump_scale=60.0,
+                 under=None, under_mix=0.0, spec_dark=0.0, sss=0.0, emit_attr=None):
+    """Material driven by the painted 'Col' attribute, with mottling, belly
+    lightening and fine surface bump."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes['Principled BSDF']
+    at = _node(nt, 'ShaderNodeAttribute', (-1100, 300))
+    at.attribute_name = 'Col'
+    col = at.outputs['Color']
+    tc = _node(nt, 'ShaderNodeTexCoord', (-1300, 0))
+    nz = _node(nt, 'ShaderNodeTexNoise', (-1100, 0))
+    nz.inputs['Scale'].default_value = var_scale
+    nz.inputs['Detail'].default_value = 8
+    nz.inputs['Roughness'].default_value = 0.6
+    nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+    # mottle: darken by noise
+    mr = _node(nt, 'ShaderNodeMapRange', (-900, 0))
+    mr.inputs['To Min'].default_value = 1.0 - var
+    mr.inputs['To Max'].default_value = 1.0 + var * 0.3
+    nt.links.new(nz.outputs['Fac'], mr.inputs['Value'])
+    mul = _node(nt, 'ShaderNodeMix', (-700, 250))
+    mul.data_type = 'RGBA'
+    mul.blend_type = 'MULTIPLY'
+    mul.inputs['Factor'].default_value = 1.0
+    nt.links.new(col, mul.inputs['A'])
+    cmb = _node(nt, 'ShaderNodeCombineColor', (-800, 0))
+    for i in range(3):
+        nt.links.new(mr.outputs['Result'], cmb.inputs[i])
+    nt.links.new(cmb.outputs['Color'], mul.inputs['B'])
+    out = mul.outputs['Result']
+    if under is not None and under_mix > 0:
+        # lighten undersides (normal pointing down)
+        geo = _node(nt, 'ShaderNodeNewGeometry', (-1100, -300))
+        sep = _node(nt, 'ShaderNodeSeparateXYZ', (-900, -300))
+        nt.links.new(geo.outputs['Normal'], sep.inputs['Vector'])
+        mr2 = _node(nt, 'ShaderNodeMapRange', (-700, -300))
+        mr2.inputs['From Min'].default_value = 0.1
+        mr2.inputs['From Max'].default_value = -0.6
+        nt.links.new(sep.outputs['Z'], mr2.inputs['Value'])
+        mx = _node(nt, 'ShaderNodeMix', (-450, 200))
+        mx.data_type = 'RGBA'
+        nt.links.new(out, mx.inputs['A'])
+        mx.inputs['B'].default_value = (*under, 1)
+        mt = _node(nt, 'ShaderNodeMath', (-550, -300))
+        mt.operation = 'MULTIPLY'
+        mt.inputs[1].default_value = under_mix
+        nt.links.new(mr2.outputs['Result'], mt.inputs[0])
+        nt.links.new(mt.outputs['Value'], mx.inputs['Factor'])
+        out = mx.outputs['Result']
+    nt.links.new(out, b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = rough
+    if coat:
+        b.inputs['Coat Weight'].default_value = coat
+        b.inputs['Coat Roughness'].default_value = 0.12
+    if sss:
+        b.inputs['Subsurface Weight'].default_value = sss
+        b.inputs['Subsurface Scale'].default_value = 0.03
+    if bump > 0:
+        nz2 = _node(nt, 'ShaderNodeTexNoise', (-900, -600))
+        nz2.inputs['Scale'].default_value = bump_scale
+        nz2.inputs['Detail'].default_value = 10
+        nt.links.new(tc.outputs['Object'], nz2.inputs['Vector'])
+        vo = _node(nt, 'ShaderNodeTexVoronoi', (-900, -800))
+        vo.inputs['Scale'].default_value = bump_scale * 0.4
+        nt.links.new(tc.outputs['Object'], vo.inputs['Vector'])
+        ad = _node(nt, 'ShaderNodeMath', (-700, -650))
+        ad.operation = 'ADD'
+        nt.links.new(nz2.outputs['Fac'], ad.inputs[0])
+        nt.links.new(vo.outputs['Distance'], ad.inputs[1])
+        bp = _node(nt, 'ShaderNodeBump', (-400, -600))
+        bp.inputs['Strength'].default_value = bump
+        bp.inputs['Distance'].default_value = 0.01
+        nt.links.new(ad.outputs['Value'], bp.inputs['Height'])
+        nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    return m

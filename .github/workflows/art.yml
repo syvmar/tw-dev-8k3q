@@ -32,7 +32,7 @@ jobs:
           mkdir -p out
           for s in $(cat art/build_list.txt); do
             echo "::group::$s"
-            ~/blender/blender -b --python-exit-code 1 -P art/$s -- out 2>&1 | grep -v '^Fra:' | tail -40
+            timeout 900 ~/blender/blender -b --python-exit-code 1 -P art/$s -- out 2>&1 | grep -v -E "^Fra:|Rendered|Sample" | tail -60 || true
             echo "::endgroup::"
           done
           ls -la out
