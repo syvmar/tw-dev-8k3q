@@ -39,10 +39,21 @@ static func make(t: String, models: Dictionary, skin: String, biome: Dictionary)
 		key = "crab"
 	if models.has(key):
 		var n: Node3D = models[key].instantiate()
+		_fix_mats(n)
 		if t == "gold" and key == "crab":
 			_tint(n, Color(1.0, 0.8, 0.2))
 		return n
 	return placeholder(t, biome)
+
+static func _fix_mats(n: Node) -> void:
+	# vertex-coloured surfaces (sculpted bodies) take their colour from the mesh
+	for m in n.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var mat = mi.mesh.surface_get_material(i)
+			if mat is StandardMaterial3D and str(mat.resource_name).begins_with("vcol_"):
+				mat.vertex_color_use_as_albedo = true
+				mat.albedo_color = Color.WHITE
 
 static func _tint(n: Node, c: Color) -> void:
 	for m in n.find_children("*", "MeshInstance3D", true, false):

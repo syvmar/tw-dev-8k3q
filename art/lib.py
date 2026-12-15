@@ -555,3 +555,63 @@ def creature_mat(name, rough=0.4, coat=0.5, var=0.35, var_scale=8.0, bump=0.3, b
         nt.links.new(ad.outputs['Value'], bp.inputs['Height'])
         nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
     return m
+
+# ---------- game export: decimate, flatten materials, one glb per model ----------
+def _flat_mat(m):
+    name = m.name
+    nt = m.node_tree if m.use_nodes else None
+    vcol = bool(nt and any(n.type == 'ATTRIBUTE' for n in nt.nodes))
+    key = ('vcol_' if vcol else 'g_') + name
+    nm = bpy.data.materials.get(key)
+    if nm:
+        return nm
+    nm = bpy.data.materials.new(key)
+    nm.use_nodes = True
+    b2 = nm.node_tree.nodes['Principled BSDF']
+    if nt and 'Principled BSDF' in nt.nodes:
+        b = nt.nodes['Principled BSDF']
+        for k in ('Base Color', 'Metallic', 'Roughness', 'Emission Color', 'Emission Strength', 'Alpha'):
+            b2.inputs[k].default_value = b.inputs[k].default_value
+        if b.inputs['Transmission Weight'].default_value > 0.5:
+            b2.inputs['Alpha'].default_value = 0.45
+            b2.inputs['Roughness'].default_value = 0.05
+    if vcol:
+        b2.inputs['Base Color'].default_value = (1, 1, 1, 1)
+        at = nm.node_tree.nodes.new('ShaderNodeVertexColor')
+        at.layer_name = 'Col'
+        nm.node_tree.links.new(at.outputs['Color'], b2.inputs['Base Color'])
+    return nm
+
+def export_game(objs, path, max_faces=12000, scale=1.0):
+    """Decimate heavy meshes, swap to plain materials (vertex colours kept),
+    join into one object facing glTF -Z (Godot forward), export .glb."""
+    objs = [o for o in objs if o and o.type == 'MESH' and o.name in bpy.data.objects]
+    done = []
+    for o in objs:
+        apply_mods(o)
+        n = len(o.data.polygons)
+        if n > max_faces:
+            d = o.modifiers.new('dec', 'DECIMATE')
+            d.ratio = max_faces / n
+            apply_mods(o)
+        for s in o.material_slots:
+            if s.material:
+                s.material = _flat_mat(s.material)
+        done.append(o)
+    activate(done[0])
+    for o in done[1:]:
+        o.select_set(True)
+    bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    ob.rotation_euler = (0, 0, math.pi)
+    ob.scale = (scale, scale, scale)
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    if 'Col' in ob.data.color_attributes:
+        ob.data.color_attributes.active_color = ob.data.color_attributes['Col']
+    for o in bpy.context.selected_objects:
+        o.select_set(False)
+    ob.select_set(True)
+    print('EXPORT', path, len(ob.data.polygons), 'faces')
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True,
+                              export_apply=True, export_yup=True, export_vertex_color='ACTIVE',
+                              export_normals=True, export_texcoords=False, export_materials='EXPORT')

@@ -160,9 +160,11 @@ def build(look=None):
 if __name__ == '__main__':
     out = args()[0]
     reset()
-    build()
+    parts = build()
     studio(target=(0, 0, 1.0), dist=4.6)
     os.makedirs(out, exist_ok=True)
     shoot(os.path.join(out, 'diver_front.png'), yaw=-28, pitch=10)
     shoot(os.path.join(out, 'diver_back.png'), yaw=150, pitch=12)
     shoot(os.path.join(out, 'diver_game.png'), yaw=-15, pitch=52, dist=5.6)
+    os.makedirs(os.path.join(out, 'models'), exist_ok=True)
+    export_game(parts, os.path.join(out, 'models', 'diver.glb'), max_faces=9000)

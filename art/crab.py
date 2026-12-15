@@ -99,8 +99,10 @@ def build(shell=SHELL, leg=LEG, claw=CLAW, tip=TIP, under=UNDER, name='crab'):
 if __name__ == '__main__':
     out = args()[0]
     reset()
-    build()
+    parts = build()
     studio(target=(0, -0.35, 0.3), dist=3.8)
     os.makedirs(out, exist_ok=True)
     shoot(os.path.join(out, 'crab_front.png'), yaw=-32, pitch=24)
     shoot(os.path.join(out, 'crab_game.png'), yaw=-15, pitch=55, dist=4.4)
+    os.makedirs(os.path.join(out, 'models'), exist_ok=True)
+    export_game(parts, os.path.join(out, 'models', 'crab.glb'), max_faces=10000)
