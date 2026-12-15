@@ -1,0 +1,47 @@
+name: Build 3D models
+on:
+  push:
+    branches: [main]
+    paths: ['art/**', '.github/workflows/art.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: art
+  cancel-in-progress: true
+jobs:
+  models:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: bl
+        uses: actions/cache@v4
+        with:
+          path: ~/blender
+          key: blender-4.2.3
+      - name: Get Blender
+        if: steps.bl.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/blender
+          curl -sSL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar -xJ -C ~/blender --strip-components=1
+      - name: Libraries
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libxfixes3 libgl1 libegl1 >/dev/null
+      - name: Build models and renders
+        run: |
+          mkdir -p out
+          for s in $(cat art/build_list.txt); do
+            echo "::group::$s"
+            ~/blender/blender -b --python-exit-code 1 -P art/$s -- out 2>&1 | grep -v '^Fra:' | tail -40
+            echo "::endgroup::"
+          done
+          ls -la out
+      - name: Publish to art-out branch
+        run: |
+          cd out
+          git init -q -b art-out
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -qm "models from ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" art-out
