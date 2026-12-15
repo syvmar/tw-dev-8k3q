@@ -1010,6 +1010,7 @@ function g3Scene(w,h){const rtc=RT.on&&S&&S.p;if(rtc){const nf=G3S.ftKey!==S.see
  // floor marks: attack tiles, moves, dash targets, flashes, selection, shove target
  const pulse=.5+.5*Math.sin(time*6);const tgt=new Map();
  for(const f of S.foes){if(!f.intent||f.hp<=0)continue;for(const[a,b]of intentTiles(f)){const k=a+','+b;const e=tgt.get(k)||{d:0,sp:0,sel:0,pr:0};e.pr=Math.max(e.pr,RT.on&&f.rtW&&f.rtW0?1-Math.max(0,f.rtT)/f.rtW0:1);if(f.intent.spawn)e.sp=1;else e.d+=eDmg(f.intent.dmg);if(sel===f)e.sel=1;tgt.set(k,e)}}
+ for(const h of S.hz||[]){const k=h.c+','+h.r;const e=tgt.get(k)||{d:0,sp:0,sel:0,pr:0};e.pr=Math.max(e.pr,1-Math.max(0,h.t)/h.t0);e.d+=h.d;tgt.set(k,e)}
  if(RT.on){const used=new Set(),K=(a,b)=>a+','+b,same=(e,o)=>o&&!!o.d===!!e.d;const cap=(x,z,sx,sz,e)=>{const red=!!e.d;decals.push({x,z,sz:[sx,sz],round:1,inset:.05,fill:red?[1,.15,.22,.2+.08*pulse]:[.55,.3,1,.22],line:red?[1,.55,.6,.55+.35*pulse]:[.82,.67,1,.75],lw:.03,dot:sx*sz>1?null:red?[1,.2,.28,.5+.3*e.pr]:[.7,.5,1,.5],dotR:.05+e.pr*.4});if(sx*sz>1)decals[decals.length-1].fill=red?[1,.15,.22,.14+.42*e.pr+.06*pulse]:[.55,.3,1,.22]};
   for(const pass of[0,1])for(const[k,e]of tgt){if(used.has(k))continue;const[a,b]=k.split(',').map(Number),dx=pass?0:1,dy=pass?1:0;if(tgt.has(K(a-dx,b-dy))&&same(e,tgt.get(K(a-dx,b-dy)))&&!used.has(K(a-dx,b-dy)))continue;
    let n=1,pr=e.pr;while(tgt.has(K(a+dx*n,b+dy*n))&&same(e,tgt.get(K(a+dx*n,b+dy*n)))&&!used.has(K(a+dx*n,b+dy*n))){pr=Math.max(pr,tgt.get(K(a+dx*n,b+dy*n)).pr);n++}
@@ -1258,12 +1259,9 @@ const T={
 const EVS={calm:{n:'Calm water',d:'No enemies here. Grab the pearls, the chest and the kelp.'},hunt:{n:'The hunt',d:'The stairs stay sealed until every enemy is gone. Then you get a relic.'},frenzy:{n:'Feeding frenzy',d:'One more enemy than usual, and every enemy drops double pearls.'}};
 const POOLS=[['crab','crab','eel','puff','urchin','star'],['crab','eel','puff','urchin','jelly','brute','cuda','star','shrimp','mantis'],['eel','puff','jelly','brute','cuda','angler','urchin','octo','octo','shrimp','mantis'],['cuda','angler','octo','brute','urchin','jelly','eel','worm','worm','turtle','turtle','shrimp','mantis']];
 const RELICS=[
- {id:'sk_dash',n:'Riptide dash',r:0,sk:1,i:'iDash',d:'Skill. You dash by yourself: out of red circles when one is about to land, and through enemies ahead of you, hitting each one.',cap:3,st:S=>S.skD++,now:S=>`Level ${S.skD}. Recharges in ${skDashT(S).toFixed(1)} seconds.`,f:S=>{S.skD++;S.dashCd=0}},
  {id:'sk_shove',n:'Tidal shove',r:0,sk:1,i:'iShove',d:'Skill. When an enemy right next to you winds up, or two crowd you, you shove them all back. Shoved enemies lose their attack.',cap:3,st:S=>S.skS++,now:S=>`Level ${S.skS}. Recharges in ${skShoveT(S).toFixed(1)} seconds.`,f:S=>{S.skS++;S.shoveCd=0}},
  {id:'sk_bomb',n:'Ink bombs',r:1,sk:1,i:'iBomb',d:'Skill. You throw an ink bomb at the biggest group of enemies near you. It hits a 3 by 3 area for 2 and cancels their attacks.',cap:3,st:S=>S.skB++,now:S=>`Level ${S.skB}. A bomb every ${skBombT(S).toFixed(1)} seconds.`,f:S=>{S.skB++;S.bombCd=Math.min(S.bombCd||0,1)}},
  {id:'plating',n:'Coral plating',r:0,i:'iShell',d:'+1 max health, and heal 1.',cap:4,st:S=>S.p.max++,now:S=>`Max health ${S.p.max}.`,f:S=>{S.p.max++;heal(1)}},
- {id:'fins',n:'Swift fins',r:0,i:'iFin',need:'skD',d:'Riptide dash recharges about 1 second faster.',cap:3,st:S=>S.dashMax=Math.max(1,S.dashMax-1),now:S=>`Riptide dash recharges in ${skDashT(S).toFixed(1)} seconds.`,f:S=>S.dashMax=Math.max(1,S.dashMax-1)},
- {id:'current',n:'Long current',r:0,i:'iDash',need:'skD',d:'Riptide dash goes further.',cap:3,st:S=>S.dashRange++,now:S=>`Dash distance: ${S.dashRange+.3} lengths.`,f:S=>S.dashRange++},
  {id:'shoulder',n:'Heavy shoulder',r:0,i:'iShove',need:'skS',d:'Tidal shove recharges about 1 second faster.',cap:3,st:S=>S.shoveMax=Math.max(1,S.shoveMax-1),now:S=>`Tidal shove recharges in ${skShoveT(S).toFixed(1)} seconds.`,f:S=>S.shoveMax=Math.max(1,S.shoveMax-1)},
  {id:'spines',n:'Urchin spines',r:0,i:'iTooth',d:'Enemies that hit you take 1 damage back.',cap:3,st:S=>S.thorns++,now:S=>`Enemies that hit you take ${S.thorns} damage back.`,f:S=>S.thorns++},
  {id:'pool',n:'Tide pool',r:0,i:'iDrop',d:'Heal 1 every 20 seconds.',cap:3,st:S=>S.regen=S.regen?Math.max(5,S.regen-(S.regen>7?3:2)):10,now:S=>`Heal 1 every ${S.regen*2} seconds.`,f:S=>S.regen=S.regen?Math.max(5,S.regen-(S.regen>7?3:2)):10},
@@ -1278,10 +1276,7 @@ const RELICS=[
  {id:'ward',n:'Barnacle ward',r:1,i:'iAnchor',d:'Block the first hit you take on each floor.',f:S=>{S.ward=1;S.wardUp=1}},
  {id:'static',n:'Static charge',r:1,i:'iBolt',d:'Strikes also zap another enemy next to the target for 1.',cap:2,st:S=>S.chain++,now:S=>`Strikes also zap another enemy next to the target for ${S.chain}.`,f:S=>S.chain++},
  {id:'volley',n:'Opening volley',r:1,i:'iStar',d:'Your first strike on each floor deals +2.',f:S=>{S.volley=1;S.volleyUp=1}},
- {id:'wake',n:'Riptide wake',r:1,i:'iFin',need:'skD',d:'Enemies next to where your dash lands take 1 damage.',f:S=>S.wake=1},
- {id:'momentum',n:'Riptide lunge',r:1,i:'iDash',need:'skD',d:'After you dash, your next strike deals +2.',f:S=>S.mom=1},
  {id:'barb',n:'Barbed line',r:1,w:'harpoon',i:'iHook',d:'Harpoon hits from a distance deal +1 damage.',f:S=>S.farDmg=(S.farDmg||0)+1},
- {id:'reel',n:'Reel',r:0,w:'harpoon',i:'iDash',need:'skD',d:'Each enemy you drag cuts 1 second off Riptide dash.',f:S=>S.reel=1},
  {id:'chain',n:'Heavy chain',r:1,w:'anchor',i:'iAnchor',d:'Anchor knockback sends enemies twice as far.',f:S=>S.knockDist=2},
  {id:'undertow',n:'Undertow',r:0,w:'anchor',i:'iAnchor',d:'Enemies your anchor knocks into a wall or another enemy take 2 instead of 1.',f:S=>S.crashDmg=2},
  {id:'prongs',n:'Twin prongs',r:1,w:'spear',i:'iSpear',d:'Trident strikes also hit one other enemy next to you for 1.',f:S=>S.prongs=1},
@@ -1290,18 +1285,17 @@ const RELICS=[
  {id:'heart',n:'Kraken heart',r:2,i:'iHeartP',d:'+2 max health and heal to full.',f:S=>{S.p.max+=2;heal(99)}},
  {id:'trident',n:'Long tines',r:2,i:'iTrident',d:'Strikes also hit whatever is right behind the target.',f:S=>S.pierce=1},
  {id:'maelstrom',n:'Maelstrom',r:2,i:'iBomb',need:'skS',d:'Every enemy you shove takes 1 damage.',f:S=>S.shoveDmg=1},
- {id:'eye',n:'Abyssal eye',r:2,i:'iEye',need:'sk',d:'All your skills recharge a quarter faster.',f:S=>{S.skMul=.75;S.freshStart=1}},
+ {id:'eye',n:'Abyssal eye',r:2,i:'iEye',need:'sk',d:'Your skills recharge a quarter faster.',f:S=>{S.skMul=.75;S.freshStart=1}},
  {id:'armor',n:'Coral armor',r:2,i:'iShell',d:'Hits of 2 or more deal 1 less to you.',f:S=>S.armor=1},
  {id:'charge',n:'Depth charge',r:2,i:'iBomb',d:'Enemies you kill burst, dealing 1 damage to every enemy next to them.',f:S=>S.burst=1}];
 const skN=S=>(S.skD>0)+(S.skS>0)+(S.skB>0);
 const skDashT=S=>Math.max(.85,((S.dashMax||4)+2-(S.skD||1))*.85)*(S.dashMul||1)*(S.skMul||1);
-const skShoveT=S=>Math.max(.85,((S.shoveMax||4)+1-(S.skS||1))*.85)*(S.skMul||1);
-const skBombT=S=>Math.max(2.5,[9,9,7.5,6][S.skB||1]-(S.inksac?2:0))*(S.skMul||1);
+const skShoveT=S=>Math.max(.85,((S.shoveMax||4)+1-(S.skS||1))*.85)*(S.skMul||1)*(S.dashMul||1);
+const skBombT=S=>Math.max(2.5,[9,9,7.5,6][S.skB||1]-(S.inksac?2:0))*(S.skMul||1)*(S.dashMul||1);
 const RAR=[{n:'Common',c:'#cfe3e4'},{n:'Rare',c:'#6fd0ff'},{n:'Epic',c:'#ff8ad8'}];
 const UPG=[
  {id:'vit',n:'Thick hide',d:'+1 starting health.',cost:[30,70,140],i:'heart'},
  {id:'flask',n:'Flask belt',d:'+1 starting flask. You drink one by yourself when you drop to 2 health.',cost:[40,110],i:'iFlask'},
- {id:'dash',n:'Trained fins',d:'Once you learn Riptide dash in a dive, it recharges about 1 second faster.',cost:[60],i:'iFin'},
  {id:'relic',n:'Heirloom',d:'Start each dive with a random common relic.',cost:[80],i:'iStar'},
  {id:'luck',n:'Lucky currents',d:'Rare and epic relics show up more often.',cost:[60,160],i:'iMagnet'},
  {id:'keen',n:'Keen eye',d:'Choose from 4 relics instead of 3.',cost:[150],i:'iEye'}];
@@ -1313,7 +1307,7 @@ const fmtDay=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+S
 const hashS=s=>{let h=2166136261;for(const ch of s){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
 const TWISTS=[{id:'brine',n:'Salt tide',d:'Enemies have 1 more health. Pearls are worth double.'},{id:'gift',n:'Gifted',d:'You start with a rare relic.'},
  {id:'glass',n:'Glass shell',d:'You have 3 max health, but your strikes deal 1 more damage.'},{id:'champ',n:'Champions',d:'Far more elite enemies. You start with an extra flask.'},
- {id:'swift',n:'Quick fins',d:'You start with Riptide dash, and it recharges about 2 seconds faster. You start with 1 less max health.'},{id:'deep',n:'Strong currents',d:'A sea current runs through every floor from depth 2.'}];
+ {id:'swift',n:'Quick fins',d:'You swim 20% faster. You start with 1 less max health.'},{id:'deep',n:'Strong currents',d:'A sea current runs through every floor from depth 2.'}];
 function dailyInfo(){const k=dayKey(),h=hashS('tidewarden'+k);return{k,seed:h%1e9,tw:TWISTS[h%TWISTS.length]}}
 const dayKey=()=>fmtDay(new Date());
 function dailyEnd(sc){const D=SAVE.daily;if(!S.daily||!D||D.k!==S.daily)return false;feat('daily');if(D.last!==D.k){D.streak=D.last===prevDay(D.k)?(D.streak||0)+1:1;D.last=D.k}const nb=sc>D.best;D.best=Math.max(D.best,sc);D.depth=Math.max(D.depth,S.depth);if((D.streak||0)>=3)feat('streak3');return nb}
@@ -1414,7 +1408,7 @@ const WUNL={harpoon:{b:'king',d:4,n:'the Crab King',lv:1},anchor:{b:'storm',d:8,
 const wHas=k=>k==='spear'||!!(SAVE.wpns&&SAVE.wpns[k]);
 const wCur=()=>WEAPONS[SAVE.weapon]&&wHas(SAVE.weapon)?SAVE.weapon:'spear';
 function wMigrate(){SAVE.wpns=SAVE.wpns||{};const bd=SAVE.stats.bestDepth||0;for(const[k,u]of Object.entries(WUNL))if(bd>u.d||SAVE.stats.wins)SAVE.wpns[k]=1;try{gearInit()}catch(e){}}
-const WEAPONS={spear:{n:'Trident',i:'iSpear',rate:.5,d:'Fast swings at enemies close to you.'},anchor:{n:'Anchor',i:'iAnchor',rate:.85,d:'Strikes knock the enemy back and cancel its attack. Knocked into a wall or another enemy, it takes 1 more. Knocked over a vent, it falls in. Riptide dash recharges about 2 seconds slower.'},harpoon:{n:'Harpoon',i:'iHook',rate:.7,d:'Strike enemies from twice as far away. A far hit drags them toward you, even over a vent. You start with 1 less max health.'}};
+const WEAPONS={spear:{n:'Trident',i:'iSpear',rate:.5,d:'Fast swings at enemies close to you.'},anchor:{n:'Anchor',i:'iAnchor',rate:.85,d:'Strikes knock the enemy back and cancel its attack. Knocked into a wall or another enemy, it takes 1 more. Knocked over a vent, it falls in. Swings are slow.'},harpoon:{n:'Harpoon',i:'iHook',rate:.7,d:'Strike enemies from twice as far away. A far hit drags them toward you, even over a vent. You start with 1 less max health.'}};
 function canHit(f){const p=S.p,m=Math.abs(f.c-p.c)+Math.abs(f.r-p.r);if(m===1)return true;if(S.weapon!=='harpoon'||m!==2||(f.c!==p.c&&f.r!==p.r))return false;const mc=(f.c+p.c)/2,mr=(f.r+p.r)/2;return!isWall(mc,mr)&&!foeAt(mc,mr)}
 function hitTiles(){return S.foes.filter(f=>f.hp>0&&canHit(f)).map(f=>[f.c,f.r])}
 const pAt=(c,r)=>S.p.c===c&&S.p.r===r;
@@ -1438,12 +1432,12 @@ function newRun(daily,lv){NEWD=daily?1:0;document.body.classList.remove('intitle
  if(!daily){const o=lvSave();S.lv=lv===undefined?o.sel:Math.max(0,Math.min(lv,o.done,LV.length-1));o.sel=S.lv}S.skin=daily?'':skinOf(LV[S.lv]);applySkin(S.skin);
  if(S.weapon==='harpoon'){S.p.max--;S.p.hp--}if(S.weapon==='anchor')S.dashMax+=2;gearApply(S);
  if(daily){const di=dailyInfo();S.daily=di.k;S.twist=di.tw.id;S.seed=di.seed;const t=S.twist;
-  if(t==='brine')S.pmul=2;if(t==='glass'){S.p.max=S.p.hp=3;S.atk++}if(t==='champ'){S.flask++;S.flaskMax++}if(t==='swift'){S.dashMax=Math.max(1,S.dashMax-2);S.p.max--;S.p.hp--;S.skD=1;S.relics.push('sk_dash')}
+  if(t==='brine')S.pmul=2;if(t==='glass'){S.p.max=S.p.hp=3;S.atk++}if(t==='champ'){S.flask++;S.flaskMax++}if(t==='swift'){S.spd=(S.spd||0)+.2;S.p.max--;S.p.hp--}
   if(t==='gift')seeded(S.seed+5,()=>{const r=pick(RELICS.filter(r=>r.r===1&&!r.once&&(!r.w||r.w===S.weapon)));S.relics.push(r.id);r.f(S);markRel(r.id)});
   SAVE.daily=SAVE.daily&&SAVE.daily.k===di.k?SAVE.daily:{k:di.k,best:0,depth:0,tries:0,streak:(SAVE.daily&&SAVE.daily.last===prevDay(di.k)?SAVE.daily.streak:0),last:SAVE.daily&&SAVE.daily.last};SAVE.daily.tries++}
  NEWD=0;
  if(lvl('relic')){const r=pick(RELICS.filter(r=>r.r===0&&!r.once&&relOK(r)));S.relics.push(r.id);r.f(S);markRel(r.id)}
- SAVE.stats.runs++;persist();buildFloor();S.skPick=skN(S)?0:1;startFloor()}
+ SAVE.stats.runs++;persist();buildFloor();startFloor()}
 function heal(n){if(!S)return;const b=S.p.hp;S.p.hp=Math.min(S.p.max,S.p.hp+n);if(S.p.hp>b){floatText(S.p.c,S.p.r,'+'+(S.p.hp-b),'#7dffb0');burst(S.p.c,S.p.r,'#7dffb0',8,.6)}}
 function genLayout(boss){
  const g=new Array(COLS*ROWS).fill(0),set=(c,r,v)=>{if(inB(c,r))g[r*COLS+c]=v};
@@ -1488,7 +1482,7 @@ function buildFloor0(){
   S.deco=[];const bd=BIOMES[biomeOf(S.depth)];for(const[c,r]of cells)if(Math.random()<.4)S.deco.push({k:pick(bd.deco),x:BX+c*TS+2+rnd(10),y:BY+r*TH+2+rnd(7),v:rnd(4)});
   return}
  throw new Error('floor gen failed')}
-function startFloor(){S.held=0;S.floorHit=0;S.p.x=S.p.c;S.p.y=S.p.r;S.turn0=S.turn;S.wardUp=S.ward;S.volleyUp=S.volley;if(S.freshStart){S.dashCd=0;S.shoveCd=0;S.bombCd=0}
+function startFloor(){S.held=0;S.hz=[];S.floorHit=0;S.p.x=S.p.c;S.p.y=S.p.r;S.turn0=S.turn;S.wardUp=S.ward;S.volleyUp=S.volley;if(S.freshStart){S.dashCd=0;S.shoveCd=0;S.bombCd=0}
  for(const f of S.foes){f.x=f.c;f.y=f.r;plan(f)}
  mode='play';sel=null;dashMode=false;bombMode=false;pendingDanger=null;
  needBake=true;setSong(S.boss?3:(HB[biomeOf(S.depth)].song||0));
@@ -1616,7 +1610,7 @@ async function throwBomb(tc,tr){const p=S.p,N=8;sfx('swing');for(let i=1;i<=N;i+
  if(hit>=3)feat('bomb3');await wait(120)}
 function dashTargets(){const out=[];if(S.held)return out;for(const[dx,dy]of D4)for(let k=1;k<=S.dashRange;k++){const c=S.p.c+dx*k,r=S.p.r+dy*k;if(!inB(c,r)||isWall(c,r))break;if(!foeAt(c,r)&&!isHole(c,r))out.push([c,r,dx,dy,k])}return out}
 const eDmg=d=>S.armor&&d>=2?d-1:d;
-function dangerAt(c,r){let n=0;for(const f of S.foes)if(f.hp>0&&f.intent)for(const[a,b]of intentTiles(f))if(a===c&&b===r)n+=f.intent.spawn?1:eDmg(f.intent.dmg);return n}
+function dangerAt(c,r){let n=0;for(const h of S.hz||[])if(h.c===c&&h.r===r)n+=h.d;for(const f of S.foes)if(f.hp>0&&f.intent)for(const[a,b]of intentTiles(f))if(a===c&&b===r)n+=f.intent.spawn?1:eDmg(f.intent.dmg);return n}
 async function act(a){if(busy||mode!=='play'||S.p.hp<=0)return false;busy=true;let ok=false;
  try{S.combo=0;ok=await doAct(a);if(ok){comboCheck();await endTurn()}}catch(e){console.error(e);showErr(e)}busy=false;refresh();
  if(qTap){const q=qTap;qTap=null;if(Date.now()-q.t<700&&mode==='play'&&S.p.hp>0)setTimeout(()=>{if(busy||mode!=='play')return;if(q.rel)tapTile(S.p.c+q.rel[0],S.p.r+q.rel[1]);else tapTile(q.c,q.r)},0)}
@@ -1778,7 +1772,7 @@ function relicPick(why){return new Promise(res=>{const n=3+lvl('keen');const opt
 
 const WARES=[
  {id:'mend',n:'Mend',i:'heart',d:'Heal 3.',c:8,ok:()=>S.p.hp<S.p.max,f:()=>heal(3)},
- {id:'skill',n:'Skill lesson',i:'iDash',d:'Learn a new skill, or level one up.',c:16,ok:()=>RELICS.some(r=>r.sk&&relOK(r)),f:()=>{const r=pick(RELICS.filter(x=>x.sk&&relOK(x)));const lv=relLv(r.id);S.relics.push(r.id);r.f(S);toastMsg((lv?'Leveled up ':'Learned ')+relName(r,lv+1)+'.')}},
+ {id:'skill',n:'Skill lesson',i:'iShove',d:'Learn a new skill, or level one up.',c:16,ok:()=>RELICS.some(r=>r.sk&&relOK(r)),f:()=>{const r=pick(RELICS.filter(x=>x.sk&&relOK(x)));const lv=relLv(r.id);S.relics.push(r.id);r.f(S);toastMsg((lv?'Leveled up ':'Learned ')+relName(r,lv+1)+'.')}},
  {id:'fill',n:'Refill flasks',i:'iFlask',d:'Refill every flask.',c:10,ok:()=>S.flask<S.flaskMax,f:()=>{S.flask=S.flaskMax}},
  {id:'shell',n:'Hard shell',i:'iShell',d:'+1 max health and heal 1.',c:15,ok:()=>true,f:()=>{S.p.max++;heal(1)}},
  {id:'relic',n:'Sealed relic',i:'iStar',d:'A random rare or better relic.',c:22,ok:()=>true,f:()=>{const r=rollRelics(1,1)[0];if(r){const cd=relCard(r);if(!r.once)S.relics.push(r.id);r.f(S);toastMsg('Got '+cd.n+': '+cd.d.replace(/<[^>]+>/g,''))}}}];
@@ -1822,7 +1816,7 @@ function levelsScreen(){hubTab='dive';const o=lvSave();let h='';LGRP.forEach((G,
  $('ov').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{if(b.disabled)return;sfx('ui');o.sel=+b.dataset.l;persist();S=null;title()});$('lvBack').onclick=()=>{sfx('ui');title()};
  const on=$('ov').querySelector('.lvrow.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'center'})}
 function saveRun(){if(!S||mode!=='play'){return}try{const keep={...S,foes:S.foes.map(f=>({...f,x:f.c,y:f.r,lx:0,ly:0,fl:0})),p:{...S.p,x:S.p.c,y:S.p.r,lx:0,ly:0,fl:0}};SAVE.run=keep;persist()}catch(e){}}
-function resumeRun(){document.body.classList.remove('intitle');S=SAVE.run;applySkin(S.skin||'');if(S.skD===undefined){S.skD=1;S.skS=1;S.skB=S.bombs>0?1:0;S.relics.push('sk_dash','sk_shove');if(S.skB)S.relics.push('sk_bomb');S.bombs=0;S.bombCd=0;S.skMul=1}if(!S.v3){for(const o of S.deco||[])o.y=BY+(o.y-12)*.75;S.v3=1}if(!S.v4){for(const o of S.deco||[])o.y=BY+(o.y-BY)/.75;S.v4=1}uid=Math.max(uid,...S.foes.map(f=>f.id+1),1);mode='play';for(const id of S.relics||[])markRel(id);needBake=true;setSong(S.boss?3:(HB[biomeOf(S.depth)].song||0));if(RT.on){S.p.x=S.p.c;S.p.y=S.p.r;for(const f of S.foes){f.x=f.c;f.y=f.r}rtStart()}refresh()}
+function resumeRun(){document.body.classList.remove('intitle');S=SAVE.run;applySkin(S.skin||'');if(S.skD===undefined){S.skS=1;S.skB=S.bombs>0?1:0;S.relics.push('sk_shove');if(S.skB)S.relics.push('sk_bomb');S.bombs=0;S.bombCd=0;S.skMul=1}S.skD=0;S.mom=S.momUp=S.wake=S.reel=0;S.relics=S.relics.filter(id=>RELICS.some(r=>r.id===id));if(!S.v3){for(const o of S.deco||[])o.y=BY+(o.y-12)*.75;S.v3=1}if(!S.v4){for(const o of S.deco||[])o.y=BY+(o.y-BY)/.75;S.v4=1}uid=Math.max(uid,...S.foes.map(f=>f.id+1),1);mode='play';for(const id of S.relics||[])markRel(id);needBake=true;setSong(S.boss?3:(HB[biomeOf(S.depth)].song||0));if(RT.on){S.p.x=S.p.c;S.p.y=S.p.r;for(const f of S.foes){f.x=f.c;f.y=f.r}rtStart()}refresh()}
 
 // ---------- hints ----------
 const HINTS={
@@ -1830,11 +1824,11 @@ affix:'Elites carry a trait. Swift ones move faster, Plated ones take only 1 dam
  move:'Drag anywhere on the sea floor to swim. You swing at the closest enemy in reach by yourself.',
  red:'Red circles get hit when their center fills up. The number above the enemy is the damage. Swim out in time.',
  strike:'You swing on your own whenever an enemy is in reach, so swim up close. Each weapon swings at its own speed.',
- dash:'Riptide dash fires by itself. It pulls you out of red circles just before they land, and shoots you through enemies in front of you.',
  shove:'Tidal shove fires by itself when an enemy next to you winds up, or two crowd you. It pushes every enemy right next to you. Pushed enemies lose their attack, and take 1 when they crash into rocks or each other. Bosses are too heavy: they take 2 and keep their attack.',
  held:'An octopus has you. You can\'t swim until you hit it or shove it away, and soon it squeezes for 2. Your swings and shove keep going.',
  hole:'Dark vents are bottomless. Enemies pushed in are finished. You can\'t swim into them.',
  friendly:'Enemy attacks hurt other enemies too. Line them up.',
+ camp:'Keep moving. Stay in one spot too long while enemies are around, and rocks fall on that spot.',
  flask:'You drink a flask by yourself at 2 health. It heals 2, and flasks don\'t refill on their own.',
  stairs:'Swim onto the glowing stairs to dive deeper. Clear the floor first for bonus pearls and 1 health.',
  chest:'A chest on this floor holds a free relic. Swim onto it to open.',
@@ -1851,7 +1845,6 @@ function hint(k){const hk=RT.on?'rt_'+k:k;if(SAVE.hints[hk]||FAST)return;SAVE.hi
 function hints(){if(!S)return;const p=S.p;
  if(dangerAt(p.c,p.r)||S.foes.some(f=>f.intent&&!f.intent.spawn))hint('red');
  if(S.foes.some(f=>man(f.c,f.r,p.c,p.r)===1))hint('strike');
- if(RT.on?S.skD:S.turn>2&&S.dashCd===0&&S.foes.some(f=>(f.c===p.c||f.r===p.r)&&man(f.c,f.r,p.c,p.r)<=2))hint('dash');
  if(RT.on?S.skS:S.turn>3&&S.shoveCd===0&&S.foes.some(f=>man(f.c,f.r,p.c,p.r)===1))hint('shove');
  if(RT.on?S.flask>0&&p.hp<=3:p.hp<=p.max-2&&S.flask>0)hint('flask');
  if(S.turn>6)hint('stairs')}
@@ -2124,6 +2117,7 @@ function draw(dt){if(G3){time+=dt;sprBudget=2;try{bossBar()}catch(e){}G3.frame()
  if(S.rift){portal(S.rift.c,S.rift.r,'#c88aff',-1)}
  // telegraphs
  const tgt=new Map();for(const f of S.foes){if(!f.intent||f.hp<=0)continue;for(const[a,b]of intentTiles(f)){const k=a+','+b;const e=tgt.get(k)||{d:0,sp:0,sel:0};if(f.intent.spawn)e.sp=1;else e.d+=eDmg(f.intent.dmg);if(sel===f)e.sel=1;tgt.set(k,e)}}
+ for(const h of S.hz||[]){const k=h.c+','+h.r;const e=tgt.get(k)||{d:0,sp:0,sel:0};e.d+=h.d;tgt.set(k,e)}
  const pulse=.5+.5*Math.sin(time*6),st=stripes();
  for(const[k,e]of tgt){const[a,b]=k.split(',').map(Number),[x,y]=pxy(a,b);const red=!!e.d;
   ctx.save();gnd(x+8,y+8);rr(ctx,x+.6,y+.6,TS-1.2,TH-1.2,2.4);ctx.globalAlpha=(red?.42+.18*pulse:.35)*(e.sel?1.3:1);ctx.fillStyle=red?'#ff1e36':'#8a4cff';ctx.fill();ctx.clip();
@@ -2233,7 +2227,7 @@ function refresh0(){const p=S.p;
  setH('hearts',[...Array(p.max)].map((_,i)=>icon(i<p.hp?'heart':'heartE','hrt')).join(''));
  setH('depth',`<b>${inLv()?'Floor '+S.depth+'/'+LV[S.lv].f:'Depth '+S.depth}</b><span>${S.boss?'Boss':S.riftFloor?'Rift':S.ev?EVS[S.ev].n:BIOMES[biomeOf(S.depth)].name}</span>`);
  setH('pearls',icon('pearl','pi')+S.pearls);
- if(setH('relics',[...new Set(S.relics)].map(id=>{const r=RELICS.find(x=>x.id===id),lv=relLv(id);return`<button class="rel r${r.r}" data-id="${id}" aria-label="${relName(r,lv)}">${icon(r.i)}${lv>1?`<span class="rlv">${lv}</span>`:''}</button>`}).join('')+(S.wardUp?`<span class="ward">${icon('iAnchor')} ward up</span>`:'')))
+ if(setH('relics',[...new Set(S.relics)].filter(id=>RELICS.some(x=>x.id===id)).map(id=>{const r=RELICS.find(x=>x.id===id),lv=relLv(id);return`<button class="rel r${r.r}" data-id="${id}" aria-label="${relName(r,lv)}">${icon(r.i)}${lv>1?`<span class="rlv">${lv}</span>`:''}</button>`}).join('')+(S.wardUp?`<span class="ward">${icon('iAnchor')} ward up</span>`:'')))
  $('relics').querySelectorAll('.rel').forEach(b=>b.onclick=()=>{const r=RELICS.find(x=>x.id===b.dataset.id);const lv=relLv(r.id);info(icon(r.i,'big'),`<b class="rc${r.r}">${relName(r,lv)}</b> ${lv>1&&r.now?r.now(S):r.d}`)});
  const btn=(id,cd,lab,ready)=>{const b=$(id);b.disabled=!ready;b.querySelector('.cd').textContent=cd?cd:'';b.classList.toggle('cooling',!!cd)};
  btn('bDash',S.dashCd,'',S.dashCd===0&&mode==='play'&&!S.held);$('bDash').classList.toggle('on',dashMode);
@@ -2338,12 +2332,12 @@ function howTo(back){const row=(i,t)=>`<div class="how">${icon(i,'big')}<span>${
  showOv(`<div class="panel scroll"><h2>How to play</h2>
  ${row('warden','Drag anywhere on the sea floor to swim. You swing at the closest enemy in reach by yourself, for '+(S?S.atk:2)+' damage, at your weapon\'s speed. On a keyboard: WASD to swim.')}
  ${row('crab','Before enemies attack, <b class="t-red">red circles</b> show where they will hit. Each circle fills from the center, and the hit lands when it is full. Swim out before then.')}
- ${row('iDash','<b>Skills</b> fire by themselves. You start with none and pick them up from floor rewards, bosses and the shop. Pick one again to level it up, up to III.')}
- ${row('iDash','<b>Riptide dash</b> pulls you out of a red circle just before it lands, and shoots you through enemies ahead of you. You can\'t be hurt during it.')}
+ ${row('iShove','<b>Skills</b> fire by themselves. You start with none and pick them up from floor rewards, bosses and the shop. Pick one again to level it up, up to III.')}
  ${row('iShove','<b>Tidal shove</b> pushes enemies next to you when they wind up or crowd you. It cancels their attack, and they take 1 when they crash into walls or each other. Vents swallow them.')}
  ${row('iBomb','<b>Ink bombs</b> land on the biggest group near you for 2 damage. You only find them during a dive.')}
  ${row('iFlask','<b>Flasks</b> heal 2. You drink one by yourself when you drop to 2 health.')}
  ${row('eel','Enemy attacks hurt other enemies too. Make them hit each other.')}
+ ${row('iWave','Keep moving. If you stay in one spot for about 2 seconds while enemies are around, rocks fall on that spot.')}
  ${row('iStar','A purple rift leads somewhere harder, for a reward you only learn by taking it. A shop appears before each boss.')}
  ${row('iStar','Swim onto the stairs to dive. Each floor gives you a relic. Clear every floor of a level to unlock the next. Bosses wait along the way and on the last floor. Falling sends you back to floor 1 of that level.')}
  ${row('pearl','Pearls are kept when you fall. Spend them at the Reef Shrine.')}
@@ -2453,13 +2447,6 @@ function rtLand(a){const p=S.p,L=(S.dashRange||2)+.3;let x=p.x,y=p.y;for(let s=0
 function rtSkills(){const p=S.p;if(p.hp<=0||RT.dashT>0||RT.slide)return;
  if(S.flask>0&&p.hp<=Math.min(2,p.max-1)&&p.hp<p.max){rtFlask();return}
  if(RT.grace>0)return;
- if(S.skD&&S.dashCd<=0&&!S.held){const here=rtDanger(p.c,p.r,.45);let best=null,bs=-1e9;
-  const want=RT.inL>.15?Math.atan2(RT.iy,RT.ix):null;
-  for(let i=0;i<16;i++){const a=i*Math.PI/8,[x,y]=rtLand(a),c=Math.round(x),r=Math.round(y),far=Math.hypot(x-p.x,y-p.y);if(far<1.2||isHole(c,r)||rtDanger(c,r))continue;
-   let hits=0;for(const f of S.foes){if(f.hp<=0)continue;const t=((f.x-p.x)*(x-p.x)+(f.y-p.y)*(y-p.y))/(far*far);if(t<0||t>1)continue;const qx=p.x+(x-p.x)*t,qy=p.y+(y-p.y)*t;if(Math.hypot(f.x-qx,f.y-qy)<.7)hits+=T[f.t].boss?1.5:1}
-   let sc=hits*2+far*.3+(want!==null?Math.cos(a-want)*2:0);if(here)sc+=10;else if(!hits||(want!==null&&Math.cos(a-want)<.2))continue;
-   if(sc>bs){bs=sc;best=a}}
-  if(best!==null&&(here||bs>=2)){rtDash(best);return}}
  if(S.skS&&S.shoveCd<=0){const adj=S.foes.filter(f=>f.hp>0&&Math.hypot(f.x-p.x,f.y-p.y)<1.5);
   if(adj.length&&(S.held||adj.length>=2||adj.some(f=>f.intent&&!f.intent.spawn&&f.rtW&&f.rtT<.6))){rtShove();return}}
  if(S.skB&&S.bombCd<=0)rtBomb()}
@@ -2488,6 +2475,8 @@ function rtFrame(dt){if(!rtLive())return;const p=S.p;dt=Math.min(dt,.05);if(stop
  for(const f of S.foes){if(f.hp<=0)continue;const R=RTP+(T[f.t].boss?.55:.33),dx=p.x-f.x,dy=p.y-f.y,d=Math.hypot(dx,dy);
   if(RT.dashT>0){if(d<.7&&!RT.dashHit.has(f.id)){RT.dashHit.add(f.id);hurtFoe(f,S.atk,'p');stop=Math.max(stop,.05);trail(f.c,f.r)}continue}
   if(d<R&&d>1e-4){const k=(R-d)/d,ox=p.x+dx*k,oy=p.y+dy*k;if(!rtHit(ox,p.y,RTP))p.x=ox;if(!rtHit(p.x,oy,RTP))p.y=oy}}
+ S.hz=S.hz||[];if(S.foes.some(f=>f.hp>0&&f.t!=='gold')){const a=RT.camp;if(!a||Math.hypot(p.x-a.x,p.y-a.y)>.7)RT.camp={x:p.x,y:p.y,t:0};else if((a.t+=dt)>2.2&&!S.hz.some(h=>h.c===p.c&&h.r===p.r)){S.hz.push({c:p.c,r:p.r,t:.95,t0:.95,d:DD()>=12?2:1});a.t=0;hint('camp')}}else RT.camp=null;
+ for(const h of S.hz){h.t-=dt;if(h.t<=0){burst(h.c,h.r,'#b8a088',12,.9);bubbles(h.c,h.r,3);sfx('boom');shake=Math.max(shake,.25);if(p.c===h.c&&p.r===h.r)hurtP(h.d,null,'falling rocks')}}S.hz=S.hz.filter(h=>h.t>0);
  p.rtv=[vx,vy];p.rf=RT.rf;if(RT.dashT>0&&Math.random()<.5)trail(Math.round(p.x),Math.round(p.y));
  const nc=Math.round(p.x),nr=Math.round(p.y);if(nc!==p.c||nr!==p.r){if(!foeAt(nc,nr)){p.c=nc;p.r=nr;pickup()}}RT.lc=p.c;RT.lr=p.r;
  // foes swim toward the tile they are heading for with a little momentum, then think on their own clock
@@ -2565,7 +2554,7 @@ function gearStats(){const o={hp:0,atk:0,th:0,swing:1,spd:0,dash:1,ward:0};for(c
 function gearApply(S){const o=gearStats();S.p.max+=o.hp;S.p.hp+=o.hp;S.atk+=o.atk;S.thorns+=o.th;S.swing=o.swing;S.spd=o.spd;S.dashMul=o.dash;if(o.ward){S.ward=1;S.wardUp=1}
  S.look={};for(const g of gearEq())S.look[g.s]={id:g.id,...g.L}}
 function gText(g){const t=[];if(g.k)t.push(`${WEAPONS[g.k].n}, swings every ${+(WEAPONS[g.k].rate*(g.swing||1)).toFixed(2)} s`);if(g.hp)t.push(`+${g.hp} max health`);if(g.atk)t.push(`+${g.atk} damage`);if(g.swing&&!g.k)t.push(`swings ${Math.round((1-g.swing)*100)}% faster`);
- if(g.spd)t.push(`+${Math.round(g.spd*100)}% swim speed`);if(g.dash)t.push(`Riptide dash recharges ${Math.round((1-g.dash)*100)}% faster`);if(g.th)t.push(`enemies that hit you take ${g.th} back`);if(g.ward)t.push('blocks the first hit on each floor');return t.length?t.join('. ')+'.':'Basic gear.'}
+ if(g.spd)t.push(`+${Math.round(g.spd*100)}% swim speed`);if(g.dash)t.push(`skills recharge ${Math.round((1-g.dash)*100)}% faster`);if(g.th)t.push(`enemies that hit you take ${g.th} back`);if(g.ward)t.push('blocks the first hit on each floor');return t.length?t.join('. ')+'.':'Basic gear.'}
 const gIcon=s=>({helm:'warden',body:'heart',fins:'iFin'}[s]);
 const gCard=(g,extra='',attr='')=>`<button class="card gcard" style="--gc:${GRAR[g.r].c}" ${attr}>${icon(g.s==='weap'?WEAPONS[g.k].i:gIcon(g.s),'ic')}<span><b style="color:${GRAR[g.r].c}">${g.n}</b><small>${GRAR[g.r].n}${extra}</small>${gText(g)}</span></button>`;
 let dbonBusy=0;
@@ -2593,7 +2582,7 @@ function gearSlot(s){const G=gearInit(),its=GEAR.filter(g=>g.s===s&&G.own[g.id])
  $('ov').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{sfx('ui');G.eq[s]=b.dataset.g;if(s==='weap')SAVE.weapon=GBY[b.dataset.g].k;persist();gearScreen()});$('gBack').onclick=()=>{sfx('ui');gearScreen()}}
 function gearResult(r){showOv(`<div class="panel scroll gearp"><h2>Tide pull</h2><p class="sub">${icon('pearl','pi')} ${SAVE.pearls} pearls left.</p><div class="cards">${r.map(({g,isNew})=>gCard(g,isNew?' · NEW':` · repeat, +${GDUP[g.r]} pearls`,`data-g="${g.id}"`)).join('')}</div><p class="sub">Tap a new piece to equip it.</p><button class="btn gold" id="gBack">Back to gear</button></div>`);
  $('ov').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=GBY[b.dataset.g];sfx('ui');SAVE.gear.eq[g.s]=g.id;if(g.s==='weap')SAVE.weapon=g.k;persist();gearScreen(`${g.n} equipped.`)});$('gBack').onclick=()=>{sfx('ui');gearScreen()}}
-function boot(){load();initArt();SAVE.flat=0;try{G3=g3Init()}catch(e){G3=null;console.warn(e)}
+function boot(){load();if(SAVE.up&&SAVE.up.dash){SAVE.pearls=(SAVE.pearls||0)+60;delete SAVE.up.dash;persist()}initArt();SAVE.flat=0;try{G3=g3Init()}catch(e){G3=null;console.warn(e)}
  const ib=(id,k,l)=>{$(id).innerHTML=`${icon(k,'bi')}<span>${l}</span><small></small><i class="cd"></i>`};
  ib('bDash','iDash','Dash');ib('bShove','iShove','Shove');ib('bFlask','iFlask','Flask');ib('bBomb','iBomb','Bomb');ib('bWait','iWait','Wait');if(RT.on&&$('bWait').style)$('bWait').style.display='none';$('bMenu').innerHTML='<span></span><span></span><span></span>';
  document.title='Tidewarden';fit();setTimeout(fit,100);title();requestAnimationFrame(loop)}
