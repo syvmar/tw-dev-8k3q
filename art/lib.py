@@ -342,6 +342,7 @@ def studio(target=(0, 0, 0.8), dist=4.0, size=900, samples=40, bg=(0.02, 0.07, 0
     sc.render.film_transparent = False
     sc.view_settings.view_transform = 'AgX'
     sc.view_settings.look = 'AgX - Medium High Contrast'
+    sc.view_settings.exposure = -0.9
     w = bpy.data.worlds.new('w')
     sc.world = w
     w.use_nodes = True
@@ -384,7 +385,7 @@ def studio(target=(0, 0, 0.8), dist=4.0, size=900, samples=40, bg=(0.02, 0.07, 0
     co['dist'] = dist
     # ground disc catching shadows
     g = cyl('ground', loc=(0, 0, -0.01), r=6, depth=0.02, seg=64,
-            m=mat('ground', (0.16, 0.2, 0.2), rough=0.9, var=0.4, var_scale=2, bump=0.3, bump_scale=8))
+            m=mat('ground', (0.06, 0.08, 0.085), rough=0.9, var=0.4, var_scale=2, bump=0.3, bump_scale=8))
     return co
 
 def shoot(path, yaw=30, pitch=18, dist=None):

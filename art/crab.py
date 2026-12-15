@@ -4,21 +4,26 @@ import math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 
-SHELL = (0.46, 0.06, 0.025)
-LEG = (0.56, 0.1, 0.04)
-CLAW = (0.5, 0.07, 0.03)
-TIP = (0.05, 0.025, 0.025)
-UNDER = (0.86, 0.6, 0.42)
+SHELL = (0.28, 0.022, 0.008)
+LEG = (0.34, 0.035, 0.012)
+CLAW = (0.31, 0.026, 0.01)
+TIP = (0.02, 0.012, 0.012)
+UNDER = (0.55, 0.33, 0.2)
 
 def build(shell=SHELL, leg=LEG, claw=CLAW, tip=TIP, under=UNDER, name='crab'):
     parts = []
     z0 = 0.4
     # carapace: wide oval, flattened, rear taper, granular surface
     cara = sphere('cara', (0, 0, z0), (0.56, 0.4, 0.17), 64, 32)
-    displace(cara, strength=0.018, size=0.05, kind='VORONOI')
+    displace(cara, strength=0.022, size=0.035, kind='VORONOI')
     parts.append(paint(cara, shell))
     rear = sphere('rear', (0, 0.14, z0 - 0.02), (0.4, 0.3, 0.14), 48, 24)
     parts.append(paint(rear, shell))
+    for (lx, ly, sx_, sy_) in [(0, -0.12, 0.13, 0.1), (0, 0.12, 0.1, 0.08), (-0.26, 0.02, 0.15, 0.14), (0.26, 0.02, 0.15, 0.14),
+                                (-0.16, -0.2, 0.09, 0.07), (0.16, -0.2, 0.09, 0.07)]:
+        lobe = sphere('lobe', (lx, ly, z0 + 0.1), (sx_, sy_, 0.07), 32, 16)
+        displace(lobe, strength=0.012, size=0.025, kind='VORONOI')
+        parts.append(paint(lobe, shell))
     # brow between the eyes
     brow = sphere('brow', (0, -0.34, z0 + 0.03), (0.2, 0.08, 0.07), 32, 16)
     parts.append(paint(brow, shell))
@@ -70,7 +75,7 @@ def build(shell=SHELL, leg=LEG, claw=CLAW, tip=TIP, under=UNDER, name='crab'):
         # little teeth on the cutting edge
         for k in range(3):
             q = (sx * (0.44 - k * 0.025), -1.04 - k * 0.06, z0 + 0.11)
-            parts.append(paint(sphere('ctooth', q, 0.022, 12, 6), (0.8, 0.55, 0.4)))
+            parts.append(paint(sphere('ctooth', q, 0.022, 12, 6), (0.5, 0.3, 0.2)))
     # four pairs of walking legs, flattened segments, bending down to points
     for sx in (-1, 1):
         for i, oy in enumerate((-0.16, -0.02, 0.12, 0.25)):
@@ -78,15 +83,17 @@ def build(shell=SHELL, leg=LEG, claw=CLAW, tip=TIP, under=UNDER, name='crab'):
             c0 = (sx * 0.38, oy, z0 - 0.07)
             k1 = (sx * 0.74, oy + back * 0.6, z0 + 0.12)
             k2 = (sx * 0.98, oy + back * 1.2 + 0.02, z0 - 0.06)
-            k3 = (sx * 1.06, oy + back * 1.5 + 0.06, 0.03)
-            lg = tube('leg', [c0, k1, k2, k3], [(0.06, 0.045), (0.055, 0.04), (0.04, 0.032), (0.016, 0.016)], subd=2)
+            k3 = (sx * 1.12, oy + back * 1.6 + 0.08, 0.005)
+            lg = tube('leg', [c0, k1, k2, k3], [(0.05, 0.03), (0.046, 0.026), (0.03, 0.02), (0.006, 0.006)], subd=2)
             parts.append(paint(lg, leg))
             # joint knuckles
-            parts.append(paint(sphere('knuckle', k1, 0.058, 16, 8), leg))
-            parts.append(paint(sphere('knuckle', k2, 0.044, 16, 8), leg))
-            parts.append(paint(sphere('ltip', k3, 0.022, 12, 6), tip))
-    body = fuse(parts, name, voxel=0.011, smooth_iter=4, subd_lv=1)
-    m = creature_mat(name + '_mat', rough=0.32, coat=0.75, var=0.45, var_scale=5.5, bump=0.22, bump_scale=55,
+            parts.append(paint(sphere('knuckle', k1, 0.045, 16, 8), leg))
+            parts.append(paint(sphere('knuckle', k2, 0.034, 16, 8), leg))
+            # dark pointed dactyl
+            parts.append(paint(tube('ltip', [k2, ((k2[0]+k3[0])/2, (k2[1]+k3[1])/2, (k2[2]+k3[2])/2 + 0.01), k3], [0.028, 0.016, 0.004], subd=1), tip))
+    body = fuse(parts, name, voxel=0.008, smooth_iter=3, subd_lv=1)
+    displace(body, strength=0.004, size=0.012, kind='STUCCI')
+    m = creature_mat(name + '_mat', rough=0.45, coat=0.3, var=0.5, var_scale=5.5, bump=0.22, bump_scale=55,
                      under=under, under_mix=0.75)
     set_mat(body, m)
     return [body] + eyes

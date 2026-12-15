@@ -1,140 +1,168 @@
-# The Tidewarden diver: brass helmet, canvas suit, lead boots, air tanks, trident.
+# The Tidewarden diver, realistic proportions: worn brass helmet on a breastplate,
+# rubberized canvas suit with folds, weighted belt, lead boots, twin tanks, trident.
 import math, sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 
 def build(look=None):
     L = look or {}
-    brass = mat('brass', L.get('metal', (0.8, 0.55, 0.24)), metal=1.0, rough=0.28, var=0.4, var_scale=7,
-                color2=(0.35, 0.22, 0.09), bump=0.04, bump_scale=40)
-    brass_dark = mat('brass_dark', (0.45, 0.3, 0.13), metal=1.0, rough=0.45, var=0.3, bump=0.2)
-    copper = mat('copper', (0.72, 0.36, 0.2), metal=1.0, rough=0.35, var=0.3, var_scale=8)
-    suit_col = L.get('suit', (0.11, 0.2, 0.21))
-    suit_dark = mat('suit_dark', (0.05, 0.2, 0.24), rough=0.85, var=0.2, bump=0.5, bump_scale=140)
-    leather = mat('leather', (0.13, 0.065, 0.035), rough=0.6, var=0.35, var_scale=20, bump=0.35, bump_scale=90)
-    rubber = mat('rubber', (0.06, 0.07, 0.08), rough=0.55, var=0.2)
-    iron = mat('iron', (0.2, 0.22, 0.24), metal=0.9, rough=0.55, var=0.4, var_scale=6, bump=0.3)
-    glass = mat('glass', (0.6, 0.95, 1.0), rough=0.02, transmission=0.9, ior=1.5, emit=(0.2, 0.9, 1.0), emit_str=0.6)
-    glow = mat('glow', (0.3, 0.95, 1.0), emit=(0.35, 0.95, 1.0), emit_str=9.0)
-    fin_m = mat('fin', L.get('fin', (0.03, 0.09, 0.1)), rough=0.4, var=0.3, coat=0.6)
-
+    brass = mat('brass', L.get('metal', (0.62, 0.42, 0.17)), metal=1.0, rough=0.42, var=0.55, var_scale=5,
+                color2=(0.16, 0.17, 0.09), bump=0.06, bump_scale=55)
+    brass_dark = mat('brass_dark', (0.3, 0.2, 0.09), metal=1.0, rough=0.55, var=0.5, var_scale=9,
+                     color2=(0.08, 0.09, 0.05), bump=0.15, bump_scale=70)
+    copper = mat('copper', (0.42, 0.2, 0.11), metal=1.0, rough=0.5, var=0.55, var_scale=6,
+                 color2=(0.1, 0.18, 0.14), bump=0.1, bump_scale=50)
+    leather = mat('leather', (0.05, 0.028, 0.016), rough=0.65, var=0.4, var_scale=18, bump=0.4, bump_scale=120)
+    rubber = mat('rubber', (0.025, 0.027, 0.03), rough=0.5, var=0.25, bump=0.2, bump_scale=80, coat=0.2)
+    lead = mat('lead', (0.08, 0.085, 0.09), metal=0.7, rough=0.6, var=0.45, var_scale=7, bump=0.35, bump_scale=60)
+    glass = mat('glass', (0.6, 0.9, 1.0), rough=0.02, transmission=0.9, ior=1.5, emit=(0.2, 0.85, 1.0), emit_str=0.35)
+    glow = mat('glow', (0.3, 0.95, 1.0), emit=(0.35, 0.9, 1.0), emit_str=6.0)
+    canvas = L.get('suit', (0.05, 0.065, 0.068))
+    lea = (0.05, 0.028, 0.016)
     parts = []
-    # ---------- helmet ----------
-    hz = 1.43
-    helm = sphere('helmet', (0, 0, hz), (0.36, 0.35, 0.37), 48, 24, m=brass)
-    parts.append(helm)
-    # front porthole ring, glass, inner glow and guard cage
-    fy = -0.335
-    ring = torus('port_front', (0, fy, hz - 0.01), R=0.165, r=0.038, rot=(math.radians(90), 0, 0), m=brass_dark)
-    gl = sphere('glass_front', (0, fy + 0.02, hz - 0.01), (0.16, 0.06, 0.16), 32, 16, m=glass)
-    inner = sphere('lamp', (0, fy + 0.09, hz - 0.01), (0.12, 0.05, 0.12), 24, 12, m=glow)
-    parts += [ring, gl, inner]
-    for x in (-0.06, 0.06):
-        parts.append(cyl('cage_v', (x, fy - 0.035, hz - 0.01), r=0.012, depth=0.33, seg=10, m=brass_dark))
-    parts.append(cyl('cage_h', (0, fy - 0.04, hz - 0.01), r=0.012, depth=0.33, seg=10,
-                     rot=(0, math.radians(90), 0), m=brass_dark))
-    for x in (-0.06, 0.06):
-        for z in (0.15, -0.15):
-            parts.append(sphere('cage_bolt', (x, fy - 0.03, hz - 0.01 + z * 0.98), 0.02, 12, 8, m=brass_dark))
-    # side portholes
+
+    # ---------- helmet (about 46 cm wide) ----------
+    hz = 1.66
+    parts.append(sphere('helmet', (0, 0.0, hz), (0.205, 0.2, 0.215), 64, 32, m=brass))
+    parts.append(torus('helm_neck', (0, 0, hz - 0.15), R=0.17, r=0.022, m=brass_dark))
+    # front port: thick ring, glass, cage
+    fy = -0.19
+    parts.append(torus('port_front', (0, fy, hz - 0.005), R=0.085, r=0.02, rot=(math.radians(90), 0, 0), m=brass_dark))
+    parts.append(sphere('glass_front', (0, fy + 0.012, hz - 0.005), (0.082, 0.03, 0.082), 32, 16, m=glass))
+    parts.append(sphere('lamp', (0, fy + 0.06, hz - 0.005), (0.06, 0.03, 0.06), 24, 12, m=glow))
+    for x in (-0.03, 0.03):
+        parts.append(cyl('cage_v', (x, fy - 0.022, hz - 0.005), r=0.0065, depth=0.17, seg=10, m=brass_dark))
+    parts.append(cyl('cage_h', (0, fy - 0.024, hz - 0.005), r=0.0065, depth=0.17, seg=10, rot=(0, math.radians(90), 0), m=brass_dark))
+    for i in range(8):
+        a = 2 * math.pi * i / 8
+        parts.append(sphere('port_bolt', (math.cos(a) * 0.098, fy + 0.006, hz - 0.005 + math.sin(a) * 0.098), 0.009, 10, 6, m=brass_dark))
+    # side ports
     for sx in (-1, 1):
-        x = sx * 0.33
-        parts.append(torus('port_side', (x, -0.03, hz + 0.02), R=0.1, r=0.028, rot=(0, math.radians(90), 0), m=brass_dark))
-        parts.append(sphere('glass_side', (x + sx * 0.01, -0.03, hz + 0.02), (0.05, 0.095, 0.095), 24, 12, m=glass))
-        parts.append(sphere('lamp_side', (x - sx * 0.03, -0.03, hz + 0.02), (0.03, 0.07, 0.07), 16, 8, m=glow))
-    # top valve and crest fin
-    parts.append(cyl('valve', (0, 0.05, hz + 0.37), r=0.05, depth=0.08, seg=20, m=brass_dark))
-    parts.append(torus('valve_wheel', (0, 0.05, hz + 0.42), R=0.06, r=0.014, m=copper))
-    crest_pts = [(0, -0.22, hz + 0.3), (0, -0.05, hz + 0.39), (0, 0.15, hz + 0.36), (0, 0.3, hz + 0.24)]
-    crest = tube('crest', crest_pts, [(0.012, 0.03), (0.014, 0.07), (0.012, 0.06), (0.01, 0.02)], m=copper, subd=2)
-    parts.append(crest)
-    # helmet seam band
-    parts.append(torus('helm_band', (0, 0, hz - 0.17), R=0.315, r=0.025, m=brass_dark))
-    # ---------- breastplate (corselet) with collar bolts ----------
-    plate = sphere('corselet', (0, 0, 1.12), (0.43, 0.35, 0.12), 48, 24, m=brass)
-    parts.append(plate)
-    parts.append(torus('collar', (0, 0, 1.2), R=0.3, r=0.04, m=brass_dark))
+        x = sx * 0.19
+        parts.append(torus('port_side', (x, -0.02, hz + 0.01), R=0.055, r=0.016, rot=(0, math.radians(90), 0), m=brass_dark))
+        parts.append(sphere('glass_side', (x + sx * 0.006, -0.02, hz + 0.01), (0.025, 0.052, 0.052), 24, 12, m=glass))
+        parts.append(sphere('lamp_side', (x - sx * 0.02, -0.02, hz + 0.01), (0.02, 0.04, 0.04), 16, 8, m=glow))
+    # top port and air fittings
+    parts.append(torus('port_top', (0, -0.1, hz + 0.17), R=0.045, r=0.013, rot=(math.radians(35), 0, 0), m=brass_dark))
+    parts.append(sphere('glass_top', (0, -0.1, hz + 0.17), (0.042, 0.042, 0.02), 16, 8, rot=(math.radians(35), 0, 0), m=glass))
+    parts.append(cyl('air_in', (0.1, 0.14, hz + 0.04), r=0.025, depth=0.07, seg=14, rot=(math.radians(60), 0, 0), m=brass_dark))
+    parts.append(cyl('exhaust', (-0.12, 0.12, hz + 0.02), r=0.02, depth=0.06, seg=14, rot=(math.radians(60), 0, 0), m=brass_dark))
+    parts.append(torus('valve_wheel', (-0.13, 0.15, hz + 0.05), R=0.025, r=0.006, rot=(math.radians(60), 0, 0), m=copper))
+    # ---------- breastplate over the shoulders ----------
+    parts.append(sphere('corselet', (0, 0.0, 1.47), (0.27, 0.2, 0.085), 64, 32, m=brass))
+    parts.append(torus('collar', (0, 0, 1.52), R=0.16, r=0.02, m=brass_dark))
     for i in range(12):
         a = 2 * math.pi * i / 12
-        parts.append(sphere('bolt', (math.cos(a) * 0.39, math.sin(a) * 0.32, 1.12 + 0.04), 0.024, 12, 8, m=brass_dark))
-    # chest emblem: wave crest plate
-    parts.append(sphere('emblem', (0, -0.33, 1.08), (0.07, 0.02, 0.05), 20, 10, m=copper))
-    # ---------- suit: torso, arms, legs, gloves fused into one garment ----------
+        parts.append(sphere('bolt', (math.cos(a) * 0.235, math.sin(a) * 0.17, 1.47 + 0.03), 0.011, 10, 6, m=brass_dark))
+    for sx in (-1, 1):
+        parts.append(box('strap_plate', (sx * 0.13, -0.17, 1.44), (0.07, 0.03, 0.06), bevel=0.01, m=brass_dark))
+    # ---------- suit (fused): torso, arms, hands, legs ----------
     g = []
-    lea = (0.13, 0.065, 0.035)
-    g.append(paint(tube('torso', [(0, 0, 0.58), (0, 0, 0.8), (0, 0, 1.05)],
-                 [(0.28, 0.23), (0.3, 0.25), (0.33, 0.27)], subd=2), suit_col))
-    for sx in (-1, 1):
-        g.append(paint(tube('arm', [(sx * 0.3, 0, 1.0), (sx * 0.45, -0.01, 0.82), (sx * 0.5, -0.06, 0.68), (sx * 0.52, -0.11, 0.57)],
-                   [0.12, 0.105, 0.1, 0.085], subd=2), suit_col))
-        # sleeve folds
-        for k, zz in enumerate((0.9, 0.76, 0.66)):
-            g.append(paint(torus('fold', (sx * (0.43 + k * 0.03), -0.02 - k * 0.03, zz), R=0.095 - k * 0.006, r=0.022,
-                                 rot=(0.15, sx * 0.4, 0)), suit_col))
-        g.append(paint(sphere('glove', (sx * 0.53, -0.13, 0.49), (0.095, 0.09, 0.115), 24, 12), lea))
-        g.append(paint(sphere('thumb', (sx * 0.48, -0.2, 0.52), (0.035, 0.035, 0.055), 12, 8, rot=(0.4, 0, 0)), lea))
-        g.append(paint(tube('leg', [(sx * 0.14, 0, 0.62), (sx * 0.16, -0.03, 0.42), (sx * 0.16, -0.03, 0.3), (sx * 0.17, 0, 0.14)],
-                   [0.145, 0.125, 0.12, 0.105], subd=2), suit_col))
-        for k, zz in enumerate((0.52, 0.24)):
-            g.append(paint(torus('fold', (sx * 0.16, -0.02, zz), R=0.12 - k * 0.012, r=0.022, rot=(0.1, 0, 0)), suit_col))
-        g.append(paint(sphere('kneepad', (sx * 0.16, -0.12, 0.36), (0.095, 0.05, 0.095), 20, 10), lea))
-    garment = fuse(g, 'suit', voxel=0.009, smooth_iter=3, subd_lv=1)
-    displace(garment, strength=0.008, size=0.06, kind='CLOUDS', depth=3)
-    set_mat(garment, creature_mat('cloth', rough=0.9, coat=0.0, var=0.3, var_scale=9, bump=0.35, bump_scale=160))
-    parts.append(garment)
-    belt = torus('belt', (0, 0, 0.7), R=0.29, r=0.045, m=leather)
-    belt.scale = (1.0, 0.84, 1.4)
+    g.append(paint(tube('torso', [(0, 0, 0.92), (0, -0.005, 1.08), (0, 0, 1.26), (0, 0, 1.42)],
+                        [(0.165, 0.12), (0.17, 0.125), (0.185, 0.135), (0.2, 0.14)], subd=2), canvas))
+    # arms: right hand forward holding the trident, left relaxed
+    arms = {1: [(0.21, 0, 1.4), (0.29, -0.02, 1.2), (0.31, -0.12, 1.04), (0.3, -0.2, 0.97)],
+            -1: [(-0.21, 0, 1.4), (-0.3, 0.01, 1.18), (-0.33, -0.03, 0.97), (-0.33, -0.05, 0.86)]}
+    for sx, pts in arms.items():
+        g.append(paint(tube('arm', pts, [0.07, 0.062, 0.055, 0.05], subd=2), canvas))
+        # sleeve folds near elbow and wrist
+        for k in range(4):
+            t = 0.35 + k * 0.15
+            i = int(t * (len(pts) - 1))
+            f = t * (len(pts) - 1) - i
+            p = [pts[i][j] + (pts[i + 1][j] - pts[i][j]) * f for j in range(3)]
+            g.append(paint(torus('fold', tuple(p), R=0.058 - k * 0.003, r=0.011, rot=(0.25 + k * 0.1, sx * 0.35, k * 0.4)), canvas))
+        # glove with fingers
+        w = pts[-1]
+        hand_c = (w[0], w[1] - 0.03, w[2] - 0.06) if sx == 1 else (w[0], w[1], w[2] - 0.07)
+        g.append(paint(sphere('palm', hand_c, (0.04, 0.045, 0.055), 24, 12), lea))
+        for f in range(4):
+            if sx == 1:
+                fz = hand_c[2] + 0.03 - f * 0.022
+                fp = [(hand_c[0] + 0.03, hand_c[1] - 0.01, fz), (hand_c[0] + 0.035, hand_c[1] - 0.06, fz),
+                      (hand_c[0] - 0.005, hand_c[1] - 0.075, fz - 0.005)]
+            else:
+                fx = hand_c[0] + 0.018 - f * 0.014
+                fp = [(fx, hand_c[1] - 0.02, hand_c[2] - 0.04), (fx - 0.004, hand_c[1] - 0.035, hand_c[2] - 0.085),
+                      (fx - 0.008, hand_c[1] - 0.02, hand_c[2] - 0.115)]
+            g.append(paint(tube('finger', fp, [0.014, 0.013, 0.01], subd=1), lea))
+        th = [(hand_c[0] - sx * 0.02, hand_c[1] - 0.03, hand_c[2] + 0.02), (hand_c[0] - sx * 0.01, hand_c[1] - 0.07, hand_c[2] + 0.0)]
+        g.append(paint(tube('thumb', th, [0.016, 0.012], subd=1), lea))
+        g.append(paint(torus('gauntlet', (w[0], w[1] - 0.01, w[2] + 0.02), R=0.052, r=0.016, rot=(0.3, sx * 0.2, 0)), lea))
+    # legs, slightly baggy, one foot forward
+    legs = {1: [(0.1, 0.0, 0.94), (0.11, -0.03, 0.72), (0.115, -0.05, 0.5), (0.12, -0.02, 0.3), (0.12, -0.02, 0.16)],
+            -1: [(-0.1, 0.0, 0.94), (-0.11, 0.02, 0.72), (-0.115, 0.03, 0.5), (-0.12, 0.06, 0.3), (-0.12, 0.07, 0.16)]}
+    for sx, pts in legs.items():
+        g.append(paint(tube('leg', pts, [0.1, 0.088, 0.075, 0.07, 0.065], subd=2), canvas))
+        for k, zz in enumerate((0.84, 0.62, 0.4, 0.26)):
+            y = pts[k + 1][1]
+            g.append(paint(torus('fold', (sx * 0.112, y, zz), R=0.085 - k * 0.006, r=0.012, rot=(0.12 * (k % 2 * 2 - 1), 0.1 * sx, k)), canvas))
+        g.append(paint(sphere('kneepad', (sx * 0.115, pts[2][1] - 0.065, 0.52), (0.06, 0.03, 0.065), 20, 10), lea))
+    # crotch / hip fill
+    g.append(paint(sphere('hips', (0, 0, 0.93), (0.17, 0.12, 0.1), 32, 16), canvas))
+    suit = fuse(g, 'suit', voxel=0.0055, smooth_iter=3, subd_lv=1)
+    displace(suit, strength=0.004, size=0.035, kind='CLOUDS', depth=3)
+    set_mat(suit, creature_mat('canvas', rough=0.72, coat=0.12, var=0.5, var_scale=7, bump=0.55, bump_scale=240))
+    parts.append(suit)
+    # ---------- belt with lead weights ----------
+    belt = torus('belt', (0, 0, 0.98), R=0.17, r=0.026, m=leather)
+    belt.scale = (1.0, 0.76, 1.5)
     parts.append(belt)
-    parts.append(box('buckle', (0, -0.255, 0.7), (0.12, 0.04, 0.09), bevel=0.012, m=brass))
-    for sx in (-1, 1):
-        parts.append(box('pouch', (sx * 0.2, -0.17, 0.64), (0.1, 0.07, 0.12), rot=(0, 0, sx * -0.6), bevel=0.02, m=leather))
-        parts.append(torus('cuff', (sx * 0.52, -0.11, 0.59), R=0.09, r=0.025, rot=(0.2, sx * 0.15, 0), m=brass_dark))
-        # rounded lead boots
-        bt = [paint(box('boot', (sx * 0.17, -0.02, 0.09), (0.21, 0.26, 0.16), bevel=0.06, seg=3), (0.2, 0.22, 0.24)),
-              paint(sphere('toe', (sx * 0.17, -0.15, 0.08), (0.11, 0.1, 0.08), 24, 12), (0.2, 0.22, 0.24))]
-        boot = fuse(bt, 'boot', voxel=0.008, smooth_iter=2, subd_lv=1)
-        set_mat(boot, iron)
+    parts.append(box('buckle', (0, -0.135, 0.98), (0.07, 0.02, 0.055), bevel=0.006, m=brass))
+    for i, a in enumerate((-50, -25, 25, 50, 150, 180, 210)):
+        r = math.radians(a - 90)
+        parts.append(box('weight', (math.cos(r) * 0.18, math.sin(r) * 0.14, 0.97), (0.06, 0.035, 0.08),
+                         rot=(0, 0, r + math.pi / 2), bevel=0.008, m=lead))
+    # knife on the hip
+    parts.append(box('knife_sheath', (-0.19, -0.04, 0.86), (0.035, 0.03, 0.18), rot=(0, 0.12, 0), bevel=0.01, m=leather))
+    parts.append(cyl('knife_grip', (-0.2, -0.04, 0.99), r=0.016, depth=0.08, seg=12, m=brass_dark))
+    # ---------- lead boots ----------
+    for sx, foot_y in ((1, -0.03), (-1, 0.07)):
+        bt = [paint(box('boot', (sx * 0.12, foot_y - 0.04, 0.075), (0.13, 0.3, 0.12), bevel=0.04, seg=3), (0.1, 0.1, 0.1)),
+              paint(sphere('toe', (sx * 0.12, foot_y - 0.16, 0.07), (0.068, 0.07, 0.06), 24, 12), (0.1, 0.1, 0.1)),
+              paint(tube('shin', [(sx * 0.12, foot_y + 0.02, 0.1), (sx * 0.12, foot_y + 0.01, 0.22)], [0.075, 0.07], subd=2), (0.1, 0.1, 0.1))]
+        boot = fuse(bt, 'boot', voxel=0.006, smooth_iter=2, subd_lv=1)
+        set_mat(boot, leather)
         parts.append(boot)
-        parts.append(box('sole', (sx * 0.17, -0.05, 0.012), (0.23, 0.34, 0.03), bevel=0.01, m=brass_dark))
-        parts.append(torus('boot_strap', (sx * 0.17, -0.02, 0.17), R=0.1, r=0.018, m=leather))
-        fin = tube('fin', [(sx * 0.17, -0.2, 0.035), (sx * 0.17, -0.36, 0.03), (sx * 0.17, -0.52, 0.025)],
-                   [(0.1, 0.018), (0.13, 0.014), (0.15, 0.008)], m=fin_m, subd=2)
-        parts.append(fin)
-    # ---------- air tanks and hose ----------
+        parts.append(box('sole', (sx * 0.12, foot_y - 0.045, 0.012), (0.145, 0.33, 0.026), bevel=0.008, m=lead))
+        parts.append(sphere('toecap', (sx * 0.12, foot_y - 0.185, 0.07), (0.06, 0.04, 0.05), 20, 10, m=brass))
+        for zz in (0.15, 0.2):
+            parts.append(torus('boot_strap', (sx * 0.12, foot_y + 0.01, zz), R=0.075, r=0.008, m=leather))
+        # long fin blade off the toe
+        parts.append(tube('fin', [(sx * 0.12, foot_y - 0.2, 0.03), (sx * 0.12, foot_y - 0.36, 0.024), (sx * 0.12, foot_y - 0.5, 0.018)],
+                          [(0.07, 0.01), (0.09, 0.007), (0.1, 0.004)], m=rubber, subd=2))
+    # ---------- twin tanks and hose ----------
     for sx in (-1, 1):
-        parts.append(cyl('tank', (sx * 0.12, 0.33, 0.88), r=0.115, depth=0.5, seg=28, m=copper))
-        parts.append(sphere('tank_top', (sx * 0.12, 0.33, 1.13), (0.115, 0.115, 0.07), 28, 10, m=copper))
-        parts.append(sphere('tank_bot', (sx * 0.12, 0.33, 0.63), (0.115, 0.115, 0.06), 28, 10, m=copper))
-        parts.append(torus('tank_band', (sx * 0.12, 0.33, 0.78), R=0.118, r=0.014, m=leather))
-        parts.append(torus('tank_band', (sx * 0.12, 0.33, 0.99), R=0.118, r=0.014, m=leather))
-    parts.append(cyl('tank_valve', (0, 0.33, 1.19), r=0.03, depth=0.1, seg=12, rot=(0, math.radians(90), 0), m=brass_dark))
-    hose = tube('hose', [(0.1, 0.36, 1.2), (0.22, 0.38, 1.38), (0.28, 0.2, 1.5), (0.3, 0.02, 1.44)],
-                [0.03, 0.033, 0.033, 0.03], m=rubber, subd=2)
-    parts.append(hose)
-    for t in (0.25, 0.5, 0.75):
-        pass
-    # ---------- trident in right hand ----------
-    gold = mat('trident', L.get('weapon', (0.85, 0.66, 0.28)), metal=1.0, rough=0.25, var=0.2)
-    wood = mat('shaft', (0.2, 0.12, 0.07), rough=0.7, var=0.4, var_scale=30, bump=0.3, bump_scale=200)
-    hx, hy = 0.53, -0.12
-    parts.append(cyl('shaft', (hx, hy, 0.75), r=0.03, depth=1.55, seg=14, m=wood))
-    parts.append(cyl('collar_t', (hx, hy, 1.5), r=0.045, depth=0.08, seg=16, m=gold))
-    parts.append(tube('tine_c', [(hx, hy, 1.52), (hx, hy, 1.78), (hx, hy, 1.9)], [0.022, 0.018, 0.004], m=gold, subd=1))
+        parts.append(cyl('tank', (sx * 0.075, 0.2, 1.18), r=0.07, depth=0.46, seg=32, m=copper))
+        parts.append(sphere('tank_top', (sx * 0.075, 0.2, 1.41), (0.07, 0.07, 0.04), 32, 10, m=copper))
+        parts.append(sphere('tank_bot', (sx * 0.075, 0.2, 0.95), (0.07, 0.07, 0.035), 32, 10, m=copper))
+        for zz in (1.06, 1.3):
+            parts.append(torus('tank_band', (sx * 0.075, 0.2, zz), R=0.072, r=0.008, m=leather))
+    parts.append(cyl('manifold', (0, 0.2, 1.46), r=0.016, depth=0.17, seg=12, rot=(0, math.radians(90), 0), m=brass_dark))
+    parts.append(tube('hose', [(0.04, 0.22, 1.47), (0.1, 0.24, 1.58), (0.12, 0.18, 1.67), (0.1, 0.15, hz + 0.06)],
+                      [0.016, 0.018, 0.018, 0.016], m=rubber, subd=2))
+    # ---------- trident in the right hand ----------
+    gold = mat('trident', L.get('weapon', (0.55, 0.4, 0.17)), metal=1.0, rough=0.38, var=0.4, color2=(0.18, 0.13, 0.06), bump=0.08)
+    wood = mat('shaft', (0.05, 0.03, 0.017), rough=0.65, var=0.4, var_scale=30, bump=0.35, bump_scale=220)
+    hx, hy = 0.305, -0.27
+    zc = 0.92
+    parts.append(cyl('shaft', (hx, hy, zc + 0.1), r=0.016, depth=1.75, seg=14, m=wood))
+    top = zc + 0.98
+    parts.append(cyl('collar_t', (hx, hy, top), r=0.024, depth=0.05, seg=16, m=gold))
+    parts.append(tube('tine_c', [(hx, hy, top + 0.02), (hx, hy, top + 0.2), (hx, hy, top + 0.3)], [0.012, 0.01, 0.002], m=gold, subd=1))
     for sx in (-1, 1):
-        parts.append(tube('tine', [(hx, hy, 1.52), (hx + sx * 0.12, hy, 1.58), (hx + sx * 0.13, hy, 1.74), (hx + sx * 0.12, hy, 1.82)],
-                          [0.02, 0.018, 0.015, 0.003], m=gold, subd=1))
-    # barbs
-    parts.append(sphere('pommel', (hx, hy, -0.02), 0.045, 16, 8, m=gold))
+        parts.append(tube('tine', [(hx, hy, top + 0.02), (hx + sx * 0.07, hy, top + 0.06), (hx + sx * 0.08, hy, top + 0.19), (hx + sx * 0.075, hy, top + 0.25)],
+                          [0.011, 0.01, 0.008, 0.002], m=gold, subd=1))
+        parts.append(tube('barb', [(hx + sx * 0.08, hy, top + 0.17), (hx + sx * 0.06, hy, top + 0.14)], [0.006, 0.002], m=gold, subd=1))
+    parts.append(sphere('pommel', (hx, hy, zc - 0.78), 0.022, 16, 8, m=gold))
     return parts
 
 if __name__ == '__main__':
-    import sys
     out = args()[0]
     reset()
-    parts = build()
-    studio(target=(0, 0, 0.9), dist=4.2)
-    import os
+    build()
+    studio(target=(0, 0, 1.0), dist=4.6)
     os.makedirs(out, exist_ok=True)
-    shoot(os.path.join(out, 'diver_front.png'), yaw=-28, pitch=12)
-    shoot(os.path.join(out, 'diver_back.png'), yaw=150, pitch=15)
-    shoot(os.path.join(out, 'diver_game.png'), yaw=-15, pitch=52, dist=5.0)
+    shoot(os.path.join(out, 'diver_front.png'), yaw=-28, pitch=10)
+    shoot(os.path.join(out, 'diver_back.png'), yaw=150, pitch=12)
+    shoot(os.path.join(out, 'diver_game.png'), yaw=-15, pitch=52, dist=5.6)
