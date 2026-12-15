@@ -14,7 +14,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    static final String GAME_URL = "https://syvmar.github.io/tidewarden/";
+    static final String GAME_URL = "https://syvmar.github.io/tw-dev-8k3q/";
     WebView web;
 
     @Override
