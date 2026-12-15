@@ -167,4 +167,4 @@ if __name__ == '__main__':
     shoot(os.path.join(out, 'diver_back.png'), yaw=150, pitch=12)
     shoot(os.path.join(out, 'diver_game.png'), yaw=-15, pitch=52, dist=5.6)
     os.makedirs(os.path.join(out, 'models'), exist_ok=True)
-    export_game(parts, os.path.join(out, 'models', 'diver.glb'), max_faces=9000)
+    export_game(parts, os.path.join(out, 'models', 'diver.glb'), max_faces=6000, total=22000)

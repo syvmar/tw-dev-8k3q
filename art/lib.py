@@ -582,7 +582,7 @@ def _flat_mat(m):
         nm.node_tree.links.new(at.outputs['Color'], b2.inputs['Base Color'])
     return nm
 
-def export_game(objs, path, max_faces=12000, scale=1.0):
+def export_game(objs, path, max_faces=12000, scale=1.0, total=None):
     """Decimate heavy meshes, swap to plain materials (vertex colours kept),
     join into one object facing glTF -Z (Godot forward), export .glb."""
     objs = [o for o in objs if o and o.type == 'MESH' and o.name in bpy.data.objects]
@@ -603,6 +603,11 @@ def export_game(objs, path, max_faces=12000, scale=1.0):
         o.select_set(True)
     bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
+    if total and len(ob.data.polygons) > total:
+        d = ob.modifiers.new('dec', 'DECIMATE')
+        d.ratio = total / len(ob.data.polygons)
+        d.use_collapse_triangulate = True
+        apply_mods(ob)
     ob.rotation_euler = (0, 0, math.pi)
     ob.scale = (scale, scale, scale)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
