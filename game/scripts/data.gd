@@ -10,7 +10,7 @@ const REPO := "syvmar/tw-dev-8k3q"
 # atk kinds: arc (cone in front), ring (circle around self), line (long beam toward player),
 #   charge (rush along a lane), burst (explode around self, dies), blast (circle on the player's spot),
 #   grab (hold the player, then squeeze), cross (four beams), none
-var FOES := {
+var FOES = {
 	"crab": {"n": "Crab", "hp": 28, "spd": 2.6, "r": 0.55, "xp": 1, "pearl": 1, "move": "chase",
 		"atk": {"k": "arc", "rng": 1.7, "w": 100.0, "wind": 0.6, "cd": 1.6, "dmg": 9},
 		"d": "Scuttles up and pinches the area in front of it."},
@@ -72,14 +72,14 @@ var FOES := {
 }
 
 # group skins: names per themed group
-var SKIN := {
+var SKIN = {
 	"lava": {"crab": "Magma crab", "eel": "Lava eel", "puff": "Ember puffer", "urchin": "Cinder urchin", "jelly": "Flame jelly", "star": "Lava star", "mantis": "Magma mantis", "octo": "Magma octopus", "brute": "Obsidian shellback", "cuda": "Fire barracuda", "angler": "Ash lanternfish", "shrimp": "Ember shrimp", "king": "The Magma King", "storm": "The Ash Mother", "maw": "The Molten Maw", "kraken": "The Magma Kraken"},
 	"grass": {"crab": "Moss crab", "eel": "Grass snake", "puff": "Puffball", "urchin": "Thorn urchin", "jelly": "Spore jelly", "star": "Bramble star", "mantis": "Leaf mantis", "octo": "Vine octopus", "brute": "Mossback", "cuda": "Thorn darter", "angler": "Glowbug", "shrimp": "Leaf shrimp", "worm": "Burrow worm", "turtle": "Moss turtle", "king": "The Thorn King", "storm": "The Thunder Mother", "maw": "The Bramble Maw", "kraken": "The Root Kraken", "forge": "The Mossy Colossus"},
 	"sand": {"crab": "Sand crab", "eel": "Sand eel", "puff": "Dust puffer", "urchin": "Cactus urchin", "jelly": "Sand jelly", "star": "Desert star", "mantis": "Dune mantis", "octo": "Dune octopus", "brute": "Sandback", "cuda": "Dune darter", "angler": "Sun lantern", "shrimp": "Scarab", "worm": "Sandworm", "turtle": "Dune tortoise", "king": "The Dune King", "storm": "The Dust Mother", "maw": "The Sand Maw", "kraken": "The Sand Kraken", "forge": "The Sandstone Colossus"},
 }
 
 # ---------- themed groups and levels ----------
-var GROUPS := [
+var GROUPS = [
 	{"n": "The Ocean", "skin": "", "water": true},
 	{"n": "The Fire Reaches", "skin": "lava", "water": false},
 	{"n": "The Wilds", "skin": "grass", "water": false},
@@ -87,7 +87,7 @@ var GROUPS := [
 ]
 
 # biome looks: ground colors, fog, light
-var BIOMES := {
+var BIOMES = {
 	"shallows": {"g1": Color(0.75, 0.68, 0.5), "g2": Color(0.45, 0.55, 0.5), "fog": Color(0.05, 0.32, 0.42), "sun": Color(0.85, 1.0, 1.0), "amb": Color(0.25, 0.55, 0.65), "rock": Color(0.35, 0.38, 0.42), "deco": ["kelp", "coral", "shell", "rock"], "caustic": 1.0, "water": true},
 	"coral": {"g1": Color(0.82, 0.7, 0.62), "g2": Color(0.55, 0.42, 0.5), "fog": Color(0.12, 0.18, 0.4), "sun": Color(1.0, 0.9, 1.0), "amb": Color(0.45, 0.4, 0.7), "rock": Color(0.5, 0.3, 0.4), "deco": ["coral", "coral", "fan", "shell", "rock"], "caustic": 0.8, "water": true},
 	"abyss": {"g1": Color(0.22, 0.24, 0.3), "g2": Color(0.1, 0.12, 0.2), "fog": Color(0.01, 0.03, 0.09), "sun": Color(0.45, 0.6, 1.0), "amb": Color(0.1, 0.16, 0.35), "rock": Color(0.14, 0.15, 0.2), "deco": ["shroom", "bone", "rock", "kelp"], "caustic": 0.2, "water": true},
@@ -97,7 +97,7 @@ var BIOMES := {
 	"dunes": {"g1": Color(0.88, 0.72, 0.48), "g2": Color(0.7, 0.52, 0.32), "fog": Color(0.85, 0.72, 0.55), "sun": Color(1.0, 0.92, 0.75), "amb": Color(0.6, 0.5, 0.45), "rock": Color(0.62, 0.45, 0.32), "deco": ["cactus", "pillar", "rock", "bones"], "caustic": 0.0, "water": false},
 }
 
-var LEVELS := [
+var LEVELS = [
 	{"n": "The Shallows", "g": 0, "b": "shallows", "f": 10, "boss": ["king", "storm"], "pool": ["crab", "crab", "eel", "puff", "urchin", "star"]},
 	{"n": "Coral Gardens", "g": 0, "b": "coral", "f": 12, "boss": ["king", "maw"], "pool": ["crab", "eel", "puff", "urchin", "jelly", "star", "brute", "shrimp"]},
 	{"n": "Kelp Forest", "g": 0, "b": "shallows", "f": 14, "boss": ["storm", "king", "maw"], "pool": ["crab", "eel", "puff", "jelly", "star", "cuda", "mantis", "octo", "shrimp"]},
@@ -134,14 +134,14 @@ func foe_name(t: String, skin: String) -> String:
 	return FOES[t].n
 
 # ---------- weapons ----------
-var WEAPONS := {
+var WEAPONS = {
 	"spear": {"n": "Trident", "rate": 0.85, "rng": 2.0, "arc": 110.0, "dmg": 14, "d": "Sweeps the area in front of you and hits every enemy in it."},
 	"anchor": {"n": "Anchor", "rate": 1.15, "rng": 2.2, "arc": 140.0, "dmg": 20, "knock": 3.0, "d": "Slow, heavy swings that knock enemies back and cancel their attacks."},
 	"harpoon": {"n": "Harpoon", "rate": 0.95, "rng": 4.2, "arc": 30.0, "dmg": 16, "pull": 1.5, "d": "Long reach in a narrow line. Far hits drag enemies toward you."},
 }
 
 # ---------- skills (actives, picked once) and their supports (up to V) ----------
-var SKILLS := {
+var SKILLS = {
 	"blade": {"n": "Coral blades", "d": "Coral blades circle you and cut every enemy they touch.", "icon": "blade"},
 	"dart": {"n": "Spine darts", "d": "You fire spines that chase the nearest enemy.", "icon": "dart"},
 	"pulse": {"n": "Tide pulse", "d": "A ring of water bursts out and hits every enemy close by.", "icon": "pulse"},
@@ -149,7 +149,7 @@ var SKILLS := {
 	"shove": {"n": "Tidal shove", "d": "When enemies crowd you or wind up next to you, you shove them back and cancel their attack.", "icon": "shove"},
 	"bomb": {"n": "Ink bombs", "d": "You throw ink at the biggest group near you. It hits hard and cancels their attacks.", "icon": "bomb"},
 }
-var SUPPORTS := {
+var SUPPORTS = {
 	"blade": [{"id": "bN", "n": "More blades", "d": "+1 blade."}, {"id": "bD", "n": "Razor coral", "d": "Blades deal 40% more damage."}],
 	"dart": [{"id": "dN", "n": "Spine volley", "d": "+1 spine per shot."}, {"id": "dD", "n": "Venom tips", "d": "Spines deal 40% more damage."}],
 	"pulse": [{"id": "pR", "n": "Wide pulse", "d": "The ring reaches farther."}, {"id": "pD", "n": "Crushing pulse", "d": "The ring deals 40% more damage."}],
@@ -160,7 +160,7 @@ var SUPPORTS := {
 
 # ---------- relics (passives) ----------
 # r: rarity 0 common 1 rare 2 epic. cap: max stacks.
-var RELICS := [
+var RELICS = [
 	{"id": "plating", "n": "Coral plating", "r": 0, "cap": 4, "d": "+20 max health, and heal 20."},
 	{"id": "spines", "n": "Urchin spines", "r": 0, "cap": 3, "d": "Enemies that hit you take 15 damage back."},
 	{"id": "pool", "n": "Tide pool", "r": 0, "cap": 3, "d": "Heal 1 health every second."},
@@ -194,7 +194,7 @@ const PULL10 := 900
 const GDUP := [15, 30, 60, 120]
 const RARITY := ["Common", "Rare", "Epic", "Legendary"]
 const RCOL := [Color(0.82, 0.89, 0.9), Color(0.44, 0.82, 1.0), Color(1.0, 0.54, 0.85), Color(1.0, 0.82, 0.29)]
-var GEAR := [
+var GEAR = [
 	{"id": "h_brass", "s": "helm", "n": "Brass helmet", "r": 0, "start": true},
 	{"id": "h_copper", "s": "helm", "n": "Copper helmet", "r": 0, "hp": 10},
 	{"id": "h_steel", "s": "helm", "n": "Steel helmet", "r": 1, "hp": 20},
@@ -243,7 +243,7 @@ func gear_text(g: Dictionary) -> String:
 	return ". ".join(t) + "." if t.size() else "Basic gear."
 
 # ---------- shrine upgrades ----------
-var UPGRADES := [
+var UPGRADES = [
 	{"id": "vit", "n": "Thick hide", "d": "+15 starting health.", "cost": [30, 70, 140, 260]},
 	{"id": "flask", "n": "Flask belt", "d": "+1 starting flask.", "cost": [40, 110]},
 	{"id": "might", "n": "Sharpened tines", "d": "+8% weapon damage.", "cost": [50, 120, 240]},
@@ -253,7 +253,7 @@ var UPGRADES := [
 ]
 
 # ---------- feats ----------
-var FEATS := [
+var FEATS = [
 	{"id": "b_king", "n": "Crown cracker", "d": "Defeat the Crab King.", "p": 15},
 	{"id": "b_storm", "n": "Calm the storm", "d": "Defeat the Storm Mother.", "p": 25},
 	{"id": "b_maw", "n": "Quiet deep", "d": "Defeat the Drowned Maw.", "p": 40},

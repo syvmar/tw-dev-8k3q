@@ -74,7 +74,7 @@ func burst(p: Vector3, col: Color, n: int, spd: float) -> void:
 	for i in n:
 		if parts.size() >= MAXP:
 			parts.pop_front()
-		var v := Vector3(randf_range(-1, 1), randf_range(0.2, 1.2), randf_range(-1, 1)).normalized() * spd * randf_range(0.3, 1.0)
+		var v = Vector3(randf_range(-1, 1), randf_range(0.2, 1.2), randf_range(-1, 1)).normalized() * spd * randf_range(0.3, 1.0)
 		var life = randf_range(0.35, 0.8)
 		parts.append({"p": p, "v": v, "life": life, "max": life, "col": col, "s": randf_range(0.18, 0.4)})
 
@@ -172,7 +172,7 @@ func beam(a: Vector3, b: Vector3, col: Color, life: float) -> void:
 func bolt(a: Vector3, b: Vector3) -> void:
 	# jagged lightning: three short segments
 	var col := Color(0.7, 0.85, 1.0)
-	var pts := [a]
+	var pts = [a]
 	for i in 3:
 		var t = (i + 1) / 4.0
 		pts.append(a.lerp(b, t) + Vector3(randf_range(-0.3, 0.3), randf_range(-0.2, 0.2), randf_range(-0.3, 0.3)))
@@ -214,7 +214,7 @@ func draw_orbs(orbs: Array, t: float) -> void:
 	for i in n:
 		var o: Dictionary = orbs[i]
 		var s = 1.6 if o.v >= 5 else 1.0
-		var y := 0.35 + sin(t * 4.0 + i) * 0.08
+		var y = 0.35 + sin(t * 4.0 + i) * 0.08
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, t * 2.0 + i).scaled(Vector3.ONE * s), Vector3(o.pos.x, y, o.pos.y)))
 		mm.set_instance_color(i, Color(1.0, 0.85, 0.3) if o.v >= 5 else Color(0.3, 1.0, 0.8))
 	mm.visible_instance_count = n
@@ -225,7 +225,7 @@ func draw_shots(shots: Array, t: float) -> void:
 	for i in n:
 		var s: Dictionary = shots[i]
 		var d: Vector2 = s.vel.normalized() if s.vel.length() > 0.01 else Vector2(0, 1)
-		var b := Basis.looking_at(Vector3(d.x, 0, d.y), Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5)
+		var b = Basis.looking_at(Vector3(d.x, 0, d.y), Vector3.UP) * Basis(Vector3.RIGHT, PI * 0.5)
 		var y := 0.8
 		var c := Color(1, 1, 1)
 		if s.k == "bomb":
@@ -241,7 +241,7 @@ func draw_blades(pos: Vector2, a0: float, n: int, rad: float) -> void:
 	var mm = blade_mm.multimesh
 	for i in n:
 		var a = a0 + TAU * i / n
-		var p := Vector3(pos.x + cos(a) * rad, 0.8, pos.y + sin(a) * rad)
-		var b := Basis(Vector3.UP, -a) * Basis(Vector3.FORWARD, PI * 0.5)
+		var p = Vector3(pos.x + cos(a) * rad, 0.8, pos.y + sin(a) * rad)
+		var b = Basis(Vector3.UP, -a) * Basis(Vector3.FORWARD, PI * 0.5)
 		mm.set_instance_transform(i, Transform3D(b, p))
 	mm.visible_instance_count = n

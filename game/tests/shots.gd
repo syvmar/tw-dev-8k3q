@@ -16,7 +16,7 @@ func _ready() -> void:
 	main.cur.show_tab("gear")
 	await wait(0.5)
 	await shot("menu_gear")
-	var plan := [[0, 1, "shallows"], [0, -1, "boss_king"], [1, 1, "coral"], [3, 1, "abyss"], [6, 1, "magma"], [9, 1, "meadow"], [13, 1, "dunes"], [3, -3, "boss_kraken"]]
+	var plan = [[0, 1, "shallows"], [0, -1, "boss_king"], [1, 1, "coral"], [3, 1, "abyss"], [6, 1, "magma"], [9, 1, "meadow"], [13, 1, "dunes"], [3, -3, "boss_kraken"]]
 	for p in plan:
 		main.start_level(p[0])
 		var r = main.cur

@@ -69,7 +69,7 @@ func gear_eq() -> Array:
 	return out
 
 func gear_stats() -> Dictionary:
-	var o := {"hp": 0, "atk": 0.0, "th": 0, "spd": 0.0, "cdr": 0.0, "ward": false, "weapon": "spear"}
+	var o = {"hp": 0, "atk": 0.0, "th": 0, "spd": 0.0, "cdr": 0.0, "ward": false, "weapon": "spear"}
 	for g in gear_eq():
 		o.hp += g.get("hp", 0)
 		o.atk += g.get("atk", 0.0)

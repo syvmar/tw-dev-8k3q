@@ -6,8 +6,8 @@ const HUD := preload("res://scripts/hud.gd")
 var main: Node
 var level := 0
 var resume := false
-var bot := false          # simulated input for tests
-var headless := false     # no visuals (fast simulation)
+var bot = false          # simulated input for tests
+var headless = false     # no visuals (fast simulation)
 
 var L: Dictionary
 var B: Dictionary
@@ -36,7 +36,7 @@ var killed_floor := 0
 var wave_t := 0.0
 var boss: Dictionary = {}
 var hit_floor := false
-var stats := {"kills": 0, "dmg_taken": 0, "pearls": 0, "floors": 0, "deaths": 0}
+var stats = {"kills": 0, "dmg_taken": 0, "pearls": 0, "floors": 0, "deaths": 0}
 
 # visuals
 var world: Node3D
@@ -144,10 +144,10 @@ func build_floor_visuals() -> void:
 		n.rotation.y = randf() * TAU
 		world.add_child(n)
 	# border ring of big rocks so the floor reads as an arena
-	var per := 2.0 * (AW + AH) * 2.0
-	var n_b := int(per / 3.2)
+	var per = 2.0 * (AW + AH) * 2.0
+	var n_b = int(per / 3.2)
 	for i in n_b:
-		var t := float(i) / n_b
+		var t = float(i) / n_b
 		var p = Look.perimeter(t, AW + 1.8, AH + 1.8)
 		var bn = Models.make("rock", models, skin, B)
 		bn.position = Vector3(p.x + randf_range(-0.8, 0.8), -0.2, p.y + randf_range(-0.8, 0.8))
@@ -188,7 +188,7 @@ func build_floor_visuals() -> void:
 func new_player() -> void:
 	var gs = Save.gear_stats()
 	var w: Dictionary = D.WEAPONS[gs.weapon]
-	var hp := 100 + gs.hp + 15 * Save.up("vit")
+	var hp = 100 + gs.hp + 15 * Save.up("vit")
 	P = {
 		"pos": Vector2.ZERO, "vel": Vector2.ZERO, "face": Vector2(0, -1),
 		"hp": float(hp), "max": float(hp), "spd": 5.2 * (1.0 + gs.spd),
@@ -349,10 +349,10 @@ func level_clear() -> void:
 	Save.d.lv.done[str(level)] = 1
 	Save.d.lv.sel = min(level + 1, D.LEVELS.size() - 1)
 	Save.d.run = null
-	var bonus := 40 + level * 15
+	var bonus = 40 + level * 15
 	Save.d.pearls += bonus
 	stats.pearls += bonus
-	var fid := {0: "lv1", 4: "lv5", 8: "lv9", 12: "lv13", 15: "lv16"}
+	var fid = {0: "lv1", 4: "lv5", 8: "lv9", 12: "lv13", 15: "lv16"}
 	if fid.has(level):
 		Save.feat(fid[level])
 	Save.persist()
@@ -420,11 +420,11 @@ func quit_to_menu() -> void:
 func new_foe(t: String, pos: Vector2, elite: bool = false) -> Dictionary:
 	var T: Dictionary = D.FOES[t]
 	var dd = DD()
-	var hpm := 1.0 + (dd - 1.0) * 0.16
+	var hpm = 1.0 + (dd - 1.0) * 0.16
 	if T.get("boss", false):
 		hpm = 1.0 + (dd - 1.0) * 0.09
 	var hp = float(T.hp) * hpm * (3.0 if elite else 1.0)
-	var f := {
+	var f = {
 		"t": t, "T": T, "pos": pos, "vel": Vector2.ZERO, "hp": hp, "max": hp, "r": float(T.r) * (1.25 if elite else 1.0),
 		"spd": float(T.spd) * (1.0 + min(dd, 30.0) * 0.012) * randf_range(0.9, 1.1), "elite": elite,
 		"dmgm": (1.0 + (dd - 1.0) * 0.07) * (1.4 if elite else 1.0),
@@ -463,7 +463,7 @@ func spawn_wave(dt: float) -> void:
 		if live == 0 and not exit_open:
 			open_exit()
 		return
-	var cap := int(min(70.0, 14.0 + DD() * 2.6))
+	var cap = int(min(70.0, 14.0 + DD() * 2.6))
 	wave_t -= dt
 	if live == 0:
 		wave_t = min(wave_t, 0.5)
@@ -472,7 +472,7 @@ func spawn_wave(dt: float) -> void:
 	wave_t = max(1.4, 3.4 - DD() * 0.06)
 	if live >= cap:
 		return
-	var n := int(min(min(3 + randi() % 3 + int(DD() * 0.35), quota - spawned), cap - live))
+	var n = int(min(min(3 + randi() % 3 + int(DD() * 0.35), quota - spawned), cap - live))
 	# spawn just off screen around the player, in a clump
 	var a = randf() * TAU
 	var center = P.pos + Vector2(cos(a), sin(a)) * randf_range(10.0, 14.0)
@@ -532,18 +532,18 @@ func build_grid() -> void:
 	for f in foes:
 		if f.dead:
 			continue
-		var k := Vector2i(floori(f.pos.x / 2.0), floori(f.pos.y / 2.0))
+		var k = Vector2i(floori(f.pos.x / 2.0), floori(f.pos.y / 2.0))
 		if not grid.has(k):
 			grid[k] = []
 		grid[k].append(f)
 
 func near(p: Vector2, r: float) -> Array:
 	var out := []
-	var c0 := Vector2i(floori((p.x - r) / 2.0), floori((p.y - r) / 2.0))
-	var c1 := Vector2i(floori((p.x + r) / 2.0), floori((p.y + r) / 2.0))
+	var c0 = Vector2i(floori((p.x - r) / 2.0), floori((p.y - r) / 2.0))
+	var c1 = Vector2i(floori((p.x + r) / 2.0), floori((p.y + r) / 2.0))
 	for x in range(c0.x, c1.x + 1):
 		for y in range(c0.y, c1.y + 1):
-			var k := Vector2i(x, y)
+			var k = Vector2i(x, y)
 			if grid.has(k):
 				for f in grid[k]:
 					if not f.dead and f.pos.distance_to(p) <= r + f.r:
@@ -814,7 +814,7 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 	f.pat_t -= dt * rage
 	if f.pat_t > 0:
 		return
-	var dmg := 18.0 * f.dmgm
+	var dmg = 18.0 * f.dmgm
 	match f.t:
 		"king":
 			var r = randi() % 3
@@ -914,17 +914,17 @@ func boss_ai(f: Dictionary, dt: float) -> void:
 		pass
 
 func hazard_circle(p: Vector2, r: float, wind: float, dmg: float, col: Color) -> void:
-	var h := {"k": "circle", "p": p, "r": r, "t": wind, "max": wind, "dmg": dmg, "col": col}
+	var h = {"k": "circle", "p": p, "r": r, "t": wind, "max": wind, "dmg": dmg, "col": col}
 	h.tele = get_tele(p, Vector2(0, -1), 0, r, 0)
 	hazards.append(h)
 
 func hazard_lane(p: Vector2, dir: Vector2, length: float, w: float, wind: float, dmg: float) -> void:
-	var h := {"k": "lane", "p": p, "dir": dir.normalized(), "len": length, "w": w, "t": wind, "max": wind, "dmg": dmg}
+	var h = {"k": "lane", "p": p, "dir": dir.normalized(), "len": length, "w": w, "t": wind, "max": wind, "dmg": dmg}
 	h.tele = get_tele(p, h.dir, 2, length, w)
 	hazards.append(h)
 
 func hazard_arc(p: Vector2, dir: Vector2, r: float, half: float, wind: float, dmg: float) -> void:
-	var h := {"k": "arc", "p": p, "dir": dir.normalized(), "r": r, "half": half, "t": wind, "max": wind, "dmg": dmg}
+	var h = {"k": "arc", "p": p, "dir": dir.normalized(), "r": r, "half": half, "t": wind, "max": wind, "dmg": dmg}
 	h.tele = get_tele(p, h.dir, 1, r, half)
 	hazards.append(h)
 
@@ -1170,7 +1170,7 @@ func gain_xp(v: int) -> void:
 # ======================================================================
 func roll_options(why: String) -> Array:
 	var opts := []
-	var n := 3 + Save.up("keen")
+	var n = 3 + Save.up("keen")
 	var cands := []
 	var owned_sk = P.sk.size()
 	for k in D.SKILLS:
@@ -1186,7 +1186,7 @@ func roll_options(why: String) -> Array:
 			continue
 		if r.id == "breath" and P.hp > P.max * 0.6:
 			continue
-		var w := [1.0, 0.45 + 0.15 * luck, 0.18 + 0.08 * luck][r.r]
+		var w = [1.0, 0.45 + 0.15 * luck, 0.18 + 0.08 * luck][r.r]
 		if why == "boss":
 			w = [0.4, 1.0, 0.8][r.r]
 		elif why == "level":
@@ -1372,10 +1372,10 @@ func skills(dt: float) -> void:
 		P.cd[k] -= dt
 	# coral blades
 	if sk("blade"):
-		var nb := 2 + su("bN")
+		var nb = 2 + su("bN")
 		P.blade_a += dt * 3.4
 		var rad := 2.1
-		var dmg := 9.0 * (1.0 + 0.4 * su("bD")) * P.atk
+		var dmg = 9.0 * (1.0 + 0.4 * su("bD")) * P.atk
 		for i in nb:
 			var a: float = P.blade_a + TAU * i / nb
 			var bp: Vector2 = P.pos + Vector2(cos(a), sin(a)) * rad
@@ -1395,8 +1395,8 @@ func skills(dt: float) -> void:
 	# tide pulse
 	if sk("pulse") and P.cd.pulse <= 0:
 		P.cd.pulse = 3.0 * cm
-		var r := 3.0 + 0.55 * su("pR")
-		var dmg := 18.0 * (1.0 + 0.4 * su("pD")) * P.atk
+		var r = 3.0 + 0.55 * su("pR")
+		var dmg = 18.0 * (1.0 + 0.4 * su("pD")) * P.atk
 		for f in near(P.pos, r):
 			damage_foe(f, dmg, true, "pulse")
 			if not f.get("boss", false):
@@ -1407,8 +1407,8 @@ func skills(dt: float) -> void:
 		var t = nearest(P.pos, 8.0)
 		if not t.is_empty():
 			P.cd.zap = 2.2 * cm
-			var dmg := 16.0 * (1.0 + 0.4 * su("zD")) * P.atk
-			var chain := [t]
+			var dmg = 16.0 * (1.0 + 0.4 * su("zD")) * P.atk
+			var chain = [t]
 			var from: Vector2 = P.pos
 			for i in 3 + su("zN"):
 				var c: Dictionary = chain[-1]
@@ -1421,7 +1421,7 @@ func skills(dt: float) -> void:
 				chain.append(nx)
 	# tidal shove
 	if sk("shove") and P.cd.shove <= 0:
-		var r := 2.4 + 0.5 * su("sR")
+		var r = 2.4 + 0.5 * su("sR")
 		var close = near(P.pos, r)
 		var threat := false
 		for f in close:
@@ -1429,7 +1429,7 @@ func skills(dt: float) -> void:
 				threat = true
 		if threat or close.size() >= 3:
 			P.cd.shove = 2.8 * cm
-			var dmg := 12.0 * (1.0 + 0.4 * su("sD")) * P.atk
+			var dmg = 12.0 * (1.0 + 0.4 * su("sD")) * P.atk
 			for f in close:
 				damage_foe(f, dmg, false, "shove")
 				if not f.get("boss", false):
@@ -1441,7 +1441,7 @@ func skills(dt: float) -> void:
 	if sk("bomb") and P.cd.bomb <= 0:
 		var best = Vector2.ZERO
 		var bn := 0
-		var r := 2.2 + 0.45 * su("kR")
+		var r = 2.2 + 0.45 * su("kR")
 		for f in foes:
 			if f.dead or f.pos.distance_to(P.pos) > 8.0:
 				continue
@@ -1577,7 +1577,7 @@ func update_visuals(dt: float) -> void:
 		if f.wind > 0 and f.wind_max > 0:
 			wind_k = 1.0 - f.wind / f.wind_max
 		var base_s: float = f.r / float(T.r) * Models.scale_of(f.t)
-		var sq := 1.0 + wind_k * 0.18 + sin(time_vis * 10.0 + f.anim) * 0.03 * min(mv, 1.0)
+		var sq = 1.0 + wind_k * 0.18 + sin(time_vis * 10.0 + f.anim) * 0.03 * min(mv, 1.0)
 		m.scale = Vector3(base_s / sqrt(sq), base_s * sq, base_s / sqrt(sq))
 		m.rotation.z = sin(time_vis * 12.0 + f.anim) * 0.07 * min(mv, 1.5)
 		m.position.z = -f.lunge * 0.5

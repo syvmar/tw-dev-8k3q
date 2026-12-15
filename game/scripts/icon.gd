@@ -23,12 +23,12 @@ static func draw_kind(ci: CanvasItem, kind: String, rect: Rect2, col: Color) -> 
 			for i in 3:
 				var a = TAU * i / 3.0
 				var p = c + Vector2(cos(a), sin(a)) * r * 0.45
-				var pts := PackedVector2Array([p + Vector2(cos(a + 1.6), sin(a + 1.6)) * r * 0.32, p + Vector2(cos(a), sin(a)) * r * 0.1, p + Vector2(cos(a - 0.4), sin(a - 0.4)) * r * 0.3])
+				var pts = PackedVector2Array([p + Vector2(cos(a + 1.6), sin(a + 1.6)) * r * 0.32, p + Vector2(cos(a), sin(a)) * r * 0.1, p + Vector2(cos(a - 0.4), sin(a - 0.4)) * r * 0.3])
 				ci.draw_colored_polygon(pts, k)
 			ci.draw_circle(c, r * 0.14, k)
 		"dart":
 			for i in 3:
-				var o := Vector2((i - 1) * r * 0.28, 0)
+				var o = Vector2((i - 1) * r * 0.28, 0)
 				ci.draw_line(c + o + Vector2(-r * 0.25, r * 0.45), c + o + Vector2(r * 0.2, -r * 0.45), k, w, true)
 				ci.draw_colored_polygon(PackedVector2Array([c + o + Vector2(r * 0.28, -r * 0.6), c + o + Vector2(r * 0.08, -r * 0.38), c + o + Vector2(r * 0.3, -r * 0.33)]), k)
 		"pulse":

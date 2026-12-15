@@ -26,7 +26,7 @@ func _done(result: int, code: int, _h: PackedStringArray, body: PackedByteArray)
 	var j = JSON.parse_string(body.get_string_from_utf8())
 	if typeof(j) != TYPE_DICTIONARY:
 		return
-	var vc := int(j.get("code", 0))
+	var vc = int(j.get("code", 0))
 	if vc <= D.VERSION_CODE:
 		if manual:
 			_note("You have the newest version (%s)." % D.VERSION, "")

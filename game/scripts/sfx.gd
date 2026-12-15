@@ -43,16 +43,16 @@ func _wav(data: PackedByteArray) -> AudioStreamWAV:
 	return w
 
 func _put(buf: PackedByteArray, v: float) -> void:
-	var s := int(clamp(v, -1.0, 1.0) * 32000.0)
+	var s = int(clamp(v, -1.0, 1.0) * 32000.0)
 	buf.append(s & 0xff)
 	buf.append((s >> 8) & 0xff)
 
 func _tone(f0: float, f1: float, dur: float, vol: float, wave: String) -> AudioStreamWAV:
-	var n := int(dur * RATE)
-	var buf := PackedByteArray()
+	var n = int(dur * RATE)
+	var buf = PackedByteArray()
 	var ph := 0.0
 	for i in n:
-		var t := float(i) / n
+		var t = float(i) / n
 		var f: float = lerp(f0, f1, t)
 		ph += f / RATE
 		var x := 0.0
@@ -65,21 +65,21 @@ func _tone(f0: float, f1: float, dur: float, vol: float, wave: String) -> AudioS
 	return _wav(buf)
 
 func _noise(dur: float, vol: float, cutoff: float) -> AudioStreamWAV:
-	var n := int(dur * RATE)
-	var buf := PackedByteArray()
+	var n = int(dur * RATE)
+	var buf = PackedByteArray()
 	var y := 0.0
 	var a: float = clamp(cutoff / RATE, 0.01, 1.0)
 	for i in n:
-		var t := float(i) / n
+		var t = float(i) / n
 		y += (randf_range(-1, 1) - y) * a
 		_put(buf, y * pow(1.0 - t, 2.0) * vol * 2.0)
 	return _wav(buf)
 
 func _arp(notes: Array, step: float, vol: float) -> AudioStreamWAV:
-	var buf := PackedByteArray()
+	var buf = PackedByteArray()
 	for f in notes:
-		var n := int(step * RATE)
+		var n = int(step * RATE)
 		for i in n:
-			var t := float(i) / n
+			var t = float(i) / n
 			_put(buf, sin(TAU * f * i / RATE) * vol * min(1.0, t * 20.0) * (1.0 - t * 0.6))
 	return _wav(buf)

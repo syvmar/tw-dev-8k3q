@@ -152,7 +152,7 @@ func update_hud() -> void:
 
 var _sk_sig := ""
 func refresh_skills() -> void:
-	var sig := str(run.P.sk.keys()) + str(run.P.su)
+	var sig = str(run.P.sk.keys()) + str(run.P.su)
 	if sig == _sk_sig:
 		return
 	_sk_sig = sig
@@ -264,8 +264,8 @@ func close_modal() -> void:
 		modal = null
 
 func show_pick(why: String, opts: Array, cb: Callable) -> void:
-	var title := {"level": "Level up!", "boss": "Boss trophy", "start": "Choose your first skill"}.get(why, "Choose")
-	var sub := {"level": "Pick one.", "boss": "Pick a reward, then dive on.", "start": "It fires by itself as you swim."}.get(why, "")
+	var title = {"level": "Level up!", "boss": "Boss trophy", "start": "Choose your first skill"}.get(why, "Choose")
+	var sub = {"level": "Pick one.", "boss": "Pick a reward, then dive on.", "start": "It fires by itself as you swim."}.get(why, "")
 	var v = _modal_base(title, sub)
 	Sfx.play("level")
 	for o in opts:

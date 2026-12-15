@@ -48,7 +48,7 @@ static func make(t: String, models: Dictionary, skin: String, biome: Dictionary)
 static func _fix_mats(n: Node) -> void:
 	# vertex-coloured surfaces (sculpted bodies) take their colour from the mesh
 	for m in n.find_children("*", "MeshInstance3D", true, false):
-		var mi := m as MeshInstance3D
+		var mi = m as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
 			var mat = mi.mesh.surface_get_material(i)
 			if mat is StandardMaterial3D and str(mat.resource_name).begins_with("vcol_"):

@@ -213,7 +213,7 @@ func unlocked(i: int) -> bool:
 func tab_dive() -> void:
 	var r = Save.d.run
 	if r is Dictionary and r.has("lv"):
-		var lv := int(r.lv)
+		var lv = int(r.lv)
 		body.add_child(UI.button("Continue: %s, floor %d" % [D.LEVELS[lv].n, int(r.floor)], func(): main.start_level(lv, true), "gold"))
 	var sel = clampi(int(Save.d.lv.sel), 0, D.LEVELS.size() - 1)
 	var g := -1

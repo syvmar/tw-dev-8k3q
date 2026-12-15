@@ -49,7 +49,7 @@ static func tele_mat() -> ShaderMaterial:
 	return _tele
 
 static func perimeter(t: float, w: float, h: float) -> Vector2:
-	var per := 2.0 * (2 * w + 2 * h)
+	var per = 2.0 * (2 * w + 2 * h)
 	var d = t * per
 	if d < 2 * w: return Vector2(-w + d, -h)
 	d -= 2 * w
@@ -61,11 +61,11 @@ static func perimeter(t: float, w: float, h: float) -> Vector2:
 
 static func scatter_deco(world: Node3D, B: Dictionary, AW: float, AH: float, rocks: Array, models: Dictionary, skin: String) -> void:
 	var kinds: Array = B.deco
-	var count := int(AW * AH * 0.05)
+	var count = int(AW * AH * 0.05)
 	# group by kind into MultiMesh when the model is a single mesh, else instance
 	for i in count:
 		var k: String = kinds[randi() % kinds.size()]
-		var key := "deco_" + k
+		var key = "deco_" + k
 		var p := Vector2(randf_range(-AW - 6, AW + 6), randf_range(-AH - 6, AH + 6))
 		var inside: bool = abs(p.x) < AW - 1 and abs(p.y) < AH - 1
 		if inside and randf() < 0.6:
