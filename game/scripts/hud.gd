@@ -67,6 +67,7 @@ func _ready() -> void:
 	xrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hpv.add_child(xrow)
 	lv_lbl = UI.label("Lv 1", 24, UI.GOLD, true)
+	lv_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
 	xrow.add_child(lv_lbl)
 	xp_bar = UI.bar(Color(0.3, 0.95, 0.8), 18)
 	xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -126,7 +127,9 @@ func update_hud() -> void:
 	xp_bar.max_value = P.need
 	xp_bar.value = P.xp
 	lv_lbl.text = "Lv %d" % P.lvl
-	var hk: float = hurt.material.get_shader_parameter("k")
+	var hk = hurt.material.get_shader_parameter("k")
+	if hk == null:
+		hk = 0.0
 	var low: float = 0.35 if P.hp < P.max * 0.3 else 0.0
 	hurt.material.set_shader_parameter("k", max(low * (0.6 + 0.4 * sin(run.time_vis * 6.0)), hk - get_process_delta_time() * 2.5))
 	if not run.boss.is_empty():

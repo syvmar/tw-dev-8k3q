@@ -603,6 +603,7 @@ def export_game(objs, path, max_faces=12000, scale=1.0, total=None):
         o.select_set(True)
     bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     if total and len(ob.data.polygons) > total:
         d = ob.modifiers.new('dec', 'DECIMATE')
         d.ratio = total / len(ob.data.polygons)

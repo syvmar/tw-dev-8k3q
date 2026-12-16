@@ -33,7 +33,8 @@ func _ready() -> void:
 		await shot(p[2])
 		await wait(5.0)
 		await shot(p[2] + "_b")
-		print("FPS %s %d" % [p[2], Engine.get_frames_per_second()])
+		var live = r.foes.filter(func(f): return not f.dead)
+		print("FPS %s %d state=%s floor=%d foes=%d boss=%s ppos=%s hp=%d" % [p[2], Engine.get_frames_per_second(), r.state, r.floor_i, live.size(), (str(r.boss.pos) + " hp " + str(r.boss.hp)) if not r.boss.is_empty() else "none", str(r.P.pos), r.P.hp])
 	print("SHOTS DONE")
 	get_tree().quit()
 

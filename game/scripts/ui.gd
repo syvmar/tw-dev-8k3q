@@ -108,29 +108,23 @@ static func hbox(sep: int = 18) -> HBoxContainer:
 	h.add_theme_constant_override("separation", sep)
 	return h
 
-static func card(title: String, tag: String, desc: String, col: Color, icon_kind: String, cb: Callable) -> Button:
-	# a big tappable card with icon, title, tag and description
-	var b := Button.new()
-	b.custom_minimum_size = Vector2(0, 170)
-	b.add_theme_stylebox_override("normal", box(Color(0.06, 0.18, 0.24, 0.97), 26, col, 4, true))
-	b.add_theme_stylebox_override("hover", box(Color(0.08, 0.22, 0.29, 0.97), 26, col, 4, true))
-	b.add_theme_stylebox_override("pressed", box(Color(0.1, 0.28, 0.35, 0.97), 26, col, 5))
+static func card(title: String, tag: String, desc: String, col: Color, icon_kind: String, cb: Callable) -> Control:
+	# a big tappable card with icon, title, tag and description; sizes itself to its text
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", box(Color(0.06, 0.18, 0.24, 0.97), 26, col, 4, true))
+	p.custom_minimum_size = Vector2(0, 150)
 	var h = hbox(20)
-	h.set_anchors_preset(Control.PRESET_FULL_RECT)
-	h.offset_left = 22
-	h.offset_right = -22
-	h.offset_top = 14
-	h.offset_bottom = -14
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var ic := Icon.new()
 	ic.kind = icon_kind
 	ic.col = col
-	ic.custom_minimum_size = Vector2(110, 110)
+	ic.custom_minimum_size = Vector2(100, 100)
 	ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(ic)
 	var v = vbox(4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var t = label(title, 34, col.lerp(Color.WHITE, 0.35), true)
 	var tg = label(tag.to_upper(), 20, DIM, true)
@@ -139,13 +133,23 @@ static func card(title: String, tag: String, desc: String, col: Color, icon_kind
 		x.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_child(x)
 	h.add_child(v)
-	b.add_child(h)
-	b.pressed.connect(func():
+	p.add_child(h)
+	var btn := Button.new()
+	btn.flat = true
+	btn.focus_mode = Control.FOCUS_NONE
+	var clear := StyleBoxFlat.new()
+	clear.bg_color = Color(1, 1, 1, 0)
+	for st in ["normal", "hover", "focus", "disabled"]:
+		btn.add_theme_stylebox_override(st, clear)
+	var pr := StyleBoxFlat.new()
+	pr.bg_color = Color(1, 1, 1, 0.07)
+	pr.set_corner_radius_all(20)
+	btn.add_theme_stylebox_override("pressed", pr)
+	btn.pressed.connect(func():
 		Sfx.play("pick")
 		cb.call())
-	# grow to fit text
-	b.resized.connect(func(): b.custom_minimum_size.y = max(170, h.get_combined_minimum_size().y + 28))
-	return b
+	p.add_child(btn)
+	return p
 
 static func bar(col: Color, h: float = 26) -> ProgressBar:
 	var p := ProgressBar.new()

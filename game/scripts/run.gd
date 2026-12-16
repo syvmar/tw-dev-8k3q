@@ -460,7 +460,7 @@ func spawn_wave(dt: float) -> void:
 		if not f.dead and f.t != "gold":
 			live += 1
 	if spawned >= quota:
-		if live == 0 and not exit_open:
+		if live <= 3 and not exit_open:
 			open_exit()
 		return
 	var cap = int(min(70.0, 14.0 + DD() * 2.6))

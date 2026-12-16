@@ -110,17 +110,28 @@ static func add_snow(world: Node3D, run) -> void:
 	pm.initial_velocity_max = 0.3
 	pm.direction = Vector3(1, 0, 0.3)
 	pm.spread = 180
-	pm.scale_min = 0.03
-	pm.scale_max = 0.08
+	pm.scale_min = 0.4
+	pm.scale_max = 1.0
 	p.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(1, 1)
+	q.size = Vector2(0.14, 0.14)
 	var sm := StandardMaterial3D.new()
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	sm.albedo_color = Color(0.7, 0.95, 1.0, 0.5)
+	sm.albedo_color = Color(0.7, 0.95, 1.0, 0.45)
+	var gt := GradientTexture2D.new()
+	gt.fill = GradientTexture2D.FILL_RADIAL
+	gt.fill_from = Vector2(0.5, 0.5)
+	gt.fill_to = Vector2(1.0, 0.5)
+	var gr := Gradient.new()
+	gr.set_color(0, Color(1, 1, 1, 1))
+	gr.set_color(1, Color(1, 1, 1, 0))
+	gt.gradient = gr
+	gt.width = 32
+	gt.height = 32
+	sm.albedo_texture = gt
 	q.material = sm
 	p.draw_pass_1 = q
 	p.position = Vector3(0, 3, 0)
