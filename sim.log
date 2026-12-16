@@ -1,0 +1,5 @@
+Godot Engine v4.5.1.stable.official.f62fdbde1 - https://godotengine.org
+SIM level=0 run=0 result=dead floor=4/7 game_time=166s player_lv=7 kills=177 skills=5 relics=0 cpu_per_sim_sec=4.64ms
+SIM level=3 run=0 result=dead floor=1/11 game_time=42s player_lv=3 kills=36 skills=2 relics=1 cpu_per_sim_sec=6.06ms
+SIM level=9 run=0 result=dead floor=3/13 game_time=220s player_lv=9 kills=211 skills=6 relics=1 cpu_per_sim_sec=10.95ms
+SIM DONE
