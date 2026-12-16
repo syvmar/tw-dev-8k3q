@@ -297,6 +297,7 @@ func ensure_player_node() -> void:
 	world.add_child(player_node)
 	player_model = Models.make("diver", models, "", B)
 	player_node.add_child(player_model)
+	player_ani = Anim.find(player_model)
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(0.5, 0.95, 1.0)
 	lamp.light_energy = 1.4 if B.water else 0.6
@@ -446,6 +447,7 @@ func new_foe(t: String, pos: Vector2, elite: bool = false) -> Dictionary:
 		f.node = n
 		f.model = mdl
 		f.meshes = Models.overlay(mdl)
+		f.ani = Anim.find(mdl)
 		if elite:
 			Models.set_rim(f.meshes, Color(1.0, 0.75, 0.2, 1.0))
 		fx.burst(Vector3(pos.x, 0.3, pos.y), Color(0.7, 0.55, 1.0), 10, 2.0)
@@ -1017,6 +1019,7 @@ func hurt_player(dmg: float, src) -> void:
 		dmg *= 0.8
 	dmg = round(dmg)
 	P.hp -= dmg
+	P.hurt = true
 	stats.dmg_taken += dmg
 	hit_floor = true
 	P.inv = 0.35
@@ -1056,6 +1059,7 @@ func damage_foe(f: Dictionary, dmg: float, crit_ok: bool = true, src: String = "
 	dmg = max(1.0, round(dmg))
 	f.hp -= dmg
 	f.flash = 1.0
+	f.hurt = true
 	if not headless:
 		show_num(Vector3(f.pos.x, 1.6 + f.r, f.pos.y), str(int(dmg)), Color(1.0, 0.85, 0.3) if crit else Color(1, 1, 1), 1.25 if crit else 0.85)
 	if f.hp <= 0:
@@ -1116,7 +1120,15 @@ func kill_foe(f: Dictionary, reward: bool) -> void:
 	if not headless and f.node:
 		var col := Color(1.0, 0.6, 0.3)
 		fx.burst(f.node.position + Vector3(0, 0.5, 0), col, 14 if not f.get("boss", false) else 80, 3.5)
-		fx.death(f.node, 0.35)
+		var an = f.get("ani")
+		if an != null and an.has("death"):
+			an.once("death", 1.3)
+			for mi in f.meshes:
+				mi.set_instance_shader_parameter("flash", 0.0)
+				mi.set_instance_shader_parameter("windup", 0.0)
+			fx.death(f.node, 0.6, an.length("death") / 1.3 + 0.5)
+		else:
+			fx.death(f.node, 0.35)
 		f.node = null
 	if Save.d.opts.vibrate and not headless and f.get("boss", false):
 		Input.vibrate_handheld(120)
@@ -1541,6 +1553,7 @@ func step(dt: float) -> void:
 
 # ---------- visuals ----------
 var cam_pos = Vector3.ZERO
+var player_ani: Anim = null
 func update_visuals(dt: float) -> void:
 	if player_node == null:
 		return
@@ -1553,10 +1566,30 @@ func update_visuals(dt: float) -> void:
 	var spd: float = P.vel.length() / max(P.spd, 0.1)
 	var sw: float = P.get("swing_anim", 0.0)
 	P.swing_anim = max(0.0, sw - dt * 4.0)
-	player_model.position.y = 0.12 + sin(time_vis * 3.0) * 0.05
-	player_model.rotation.x = -spd * 0.28
-	player_model.rotation.z = sin(time_vis * 9.0) * 0.06 * spd
-	player_model.rotation.y = -sin(sw * PI) * 0.9
+	if player_ani != null:
+		player_ani.tick(dt)
+		if state == "dead":
+			if not player_ani.dead:
+				player_ani.once("death", 1.0)
+		else:
+			if sw >= 0.95 and P.get("swing_seen", 0.0) < 0.95:
+				player_ani.once("attack", max(1.0, player_ani.length("attack") / max(P.rate, 0.2)))
+			if P.get("hurt", false):
+				P.hurt = false
+				if player_ani.lock <= 0.0:
+					player_ani.once("hit", 1.4)
+			if spd > 0.15:
+				player_ani.loop("move", clamp(spd * 1.15, 0.6, 1.6))
+			else:
+				player_ani.loop("idle", 1.0)
+		P.swing_seen = sw
+		player_model.position.y = 0.0
+		player_model.rotation = Vector3.ZERO
+	else:
+		player_model.position.y = 0.12 + sin(time_vis * 3.0) * 0.05
+		player_model.rotation.x = -spd * 0.28
+		player_model.rotation.z = sin(time_vis * 9.0) * 0.06 * spd
+		player_model.rotation.y = -sin(sw * PI) * 0.9
 	if P.inv > 0 and int(time_vis * 20) % 2 == 0:
 		player_model.visible = P.hold > 0 or true
 	# foes
@@ -1577,11 +1610,32 @@ func update_visuals(dt: float) -> void:
 		if f.wind > 0 and f.wind_max > 0:
 			wind_k = 1.0 - f.wind / f.wind_max
 		var base_s: float = f.r / float(T.r) * Models.scale_of(f.t)
-		var sq = 1.0 + wind_k * 0.18 + sin(time_vis * 10.0 + f.anim) * 0.03 * min(mv, 1.0)
-		m.scale = Vector3(base_s / sqrt(sq), base_s * sq, base_s / sqrt(sq))
-		m.rotation.z = sin(time_vis * 12.0 + f.anim) * 0.07 * min(mv, 1.5)
-		m.position.z = -f.lunge * 0.5
-		m.rotation.x = -wind_k * 0.25 + f.lunge * 0.3
+		var an = f.get("ani")
+		if an != null:
+			an.tick(dt)
+			if f.wind > 0 and f.wind_max > 0:
+				if not f.get("atk_on", false):
+					f.atk_on = true
+					var al: float = an.length("attack")
+					an.once("attack", clamp(al * 0.45 / f.wind_max, 0.4, 3.0))
+			else:
+				f.atk_on = false
+			if f.get("hurt", false):
+				f.hurt = false
+				if an.lock <= 0.0:
+					an.once("hit", 1.3)
+			if mv > 0.25:
+				an.loop("move", clamp(mv / max(float(T.spd), 0.5), 0.6, 2.0))
+			else:
+				an.loop("idle", 1.0)
+			m.scale = Vector3.ONE * base_s
+			m.position.z = -f.lunge * 0.5
+		else:
+			var sq = 1.0 + wind_k * 0.18 + sin(time_vis * 10.0 + f.anim) * 0.03 * min(mv, 1.0)
+			m.scale = Vector3(base_s / sqrt(sq), base_s * sq, base_s / sqrt(sq))
+			m.rotation.z = sin(time_vis * 12.0 + f.anim) * 0.07 * min(mv, 1.5)
+			m.position.z = -f.lunge * 0.5
+			m.rotation.x = -wind_k * 0.25 + f.lunge * 0.3
 		for mi in f.meshes:
 			mi.set_instance_shader_parameter("flash", f.flash)
 			mi.set_instance_shader_parameter("windup", wind_k)
@@ -1607,7 +1661,7 @@ func update_visuals(dt: float) -> void:
 	# camera
 	var target = pp + Vector3(0, 0, 0)
 	cam_pos = cam_pos.lerp(target, clamp(dt * 6.0, 0.0, 1.0))
-	var off := Vector3(0, 21.0, 12.5)
+	var off := Vector3(0, 14.0, 9.0)
 	var sh = Vector3.ZERO
 	if shake > 0:
 		shake = max(0.0, shake - dt * 1.8)

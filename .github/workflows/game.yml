@@ -1,13 +1,13 @@
 name: Build native game
 on:
   push:
-    branches: [main]
+    branches: [main, 'game/**']
     paths: ['game/**', '.github/workflows/game.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: game
+  group: game-${{ github.ref }}
   cancel-in-progress: true
 env:
   GODOT_VER: 4.5.1
@@ -63,6 +63,7 @@ jobs:
           mkdir -p shots
           timeout 420 xvfb-run -a -s "-screen 0 720x1440x24" ~/godot/godot --path game --resolution 720x1440 -- --shots --out=$PWD/shots 2>&1 | tail -60 | tee shots.log || true
       - name: Export APK
+        if: github.ref_name == 'main'
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/game/release.keystore
           GODOT_ANDROID_KEYSTORE_RELEASE_USER: tidewarden
@@ -77,12 +78,15 @@ jobs:
         run: |
           mkdir -p /tmp/o && cp -r shots sim.log shots.log export.log /tmp/o/ 2>/dev/null || true
           cp build/tidewarden.apk /tmp/o/ 2>/dev/null || true
-          cd /tmp/o && git init -q && git checkout -q -b game-out
+          OUTB=game-out
+          B="${GITHUB_REF_NAME}"
+          if [ "${B#game/}" != "$B" ]; then OUTB="gameout-${B#game/}"; fi
+          cd /tmp/o && git init -q && git checkout -q -b "$OUTB"
           git config user.name "github-actions" && git config user.email "actions@github.com"
           git add -A && git commit -qm "Game build ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" game-out
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$OUTB"
       - name: Release
-        if: contains(github.event.head_commit.message, '[release]')
+        if: github.ref_name == 'main' && contains(github.event.head_commit.message, '[release]')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

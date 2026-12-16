@@ -104,6 +104,9 @@ func _process(dt: float) -> void:
 	mm.visible_instance_count = i
 	# transient meshes (rings, beams, slashes)
 	for t in transient:
+		if t.get("delay", 0.0) > 0.0:
+			t.delay -= dt
+			continue
 		t.t -= dt
 		var k: float = clamp(t.t / t.max, 0.0, 1.0)
 		var n: Node3D = t.node
@@ -118,8 +121,7 @@ func _process(dt: float) -> void:
 				(n as MeshInstance3D).set_instance_shader_parameter("tint", Color(t.col.r, t.col.g, t.col.b, k * 0.9))
 				(n as MeshInstance3D).set_instance_shader_parameter("progress", 1.0)
 			"death":
-				n.scale = t.s0 * Vector3(1.0 + (1.0 - k) * 0.3, k, 1.0 + (1.0 - k) * 0.3)
-				n.position.y -= dt * 1.5
+				n.position.y -= dt * 1.2
 		if t.t <= 0:
 			n.queue_free()
 	transient = transient.filter(func(t): return t.t > 0)
@@ -204,8 +206,8 @@ func slash(p: Vector3, dir: Vector2, reach: float, half: float, weapon: String) 
 	transient.append({"node": mi, "t": 0.18, "max": 0.18, "kind": "slash", "col": col})
 
 # ---------- death ----------
-func death(n: Node3D, life: float) -> void:
-	transient.append({"node": n, "t": life, "max": life, "kind": "death", "s0": n.scale})
+func death(n: Node3D, life: float, delay: float = 0.0) -> void:
+	transient.append({"node": n, "t": life, "max": life, "kind": "death", "s0": n.scale, "delay": delay})
 
 # ---------- orbs, darts, blades ----------
 func draw_orbs(orbs: Array, t: float) -> void:

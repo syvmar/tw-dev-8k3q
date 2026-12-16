@@ -85,6 +85,9 @@ func _ready() -> void:
 	floor_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	info.add_child(floor_lbl)
 	foe_lbl = UI.label("", 26, UI.DIM, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	foe_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	floor_lbl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	floor_lbl.clip_text = true
 	info.add_child(foe_lbl)
 	skill_row = UI.hbox(8)
 	skill_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
