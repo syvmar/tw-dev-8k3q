@@ -12,7 +12,7 @@ const SCALE := {
 	"diver": 1.0, "crab": 0.62, "eel": 0.7, "puff": 0.7, "urchin": 0.7, "jelly": 0.8, "star": 0.7,
 	"mantis": 0.7, "shrimp": 0.6, "octo": 0.75, "brute": 0.75, "cuda": 0.7, "angler": 0.7,
 	"worm": 0.7, "turtle": 0.75, "gold": 0.62, "tent": 0.8,
-	"king": 1.0, "storm": 1.0, "maw": 1.0, "kraken": 1.0, "forge": 1.0, "rock": 1.0,
+	"king": 1.5, "storm": 1.0, "maw": 1.0, "kraken": 1.0, "forge": 1.0, "rock": 1.0,
 }
 
 static func scale_of(t: String) -> float:
@@ -35,6 +35,8 @@ static func make(t: String, models: Dictionary, skin: String, biome: Dictionary)
 	var key = t
 	if skin != "" and models.has(t + "_" + skin):
 		key = t + "_" + skin
+	if t == "king" and not models.has("king") and models.has("crab"):
+		key = "crab"
 	if t == "gold" and models.has("gold") == false and models.has("crab"):
 		key = "crab"
 	if models.has(key):
