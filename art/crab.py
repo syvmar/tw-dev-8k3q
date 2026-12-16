@@ -96,6 +96,106 @@ def build(shell=SHELL, leg=LEG, claw=CLAW, tip=TIP, under=UNDER, name='crab'):
     set_mat(body, m)
     return [body] + eyes
 
+from rig import *
+
+def legs_geo(z0=0.4):
+    """(side, index) -> (c0, k1, k2, k3) matching the walking legs in build()."""
+    out = {}
+    for sx in (-1, 1):
+        for i, oy in enumerate((-0.16, -0.02, 0.12, 0.25)):
+            back = i * 0.09
+            c0 = Vector((sx * 0.38, oy, z0 - 0.07))
+            k1 = Vector((sx * 0.74, oy + back * 0.6, z0 + 0.12))
+            k2 = Vector((sx * 0.98, oy + back * 1.2 + 0.02, z0 - 0.06))
+            k3 = Vector((sx * 1.12, oy + back * 1.6 + 0.08, 0.005))
+            out[(sx, i)] = (c0, k1, k2, k3)
+    return out
+
+def make_bones(z0=0.4):
+    B = [bone('body', (0, 0.3, z0), (0, -0.38, z0), rad=0.56)]
+    for sx in (1, -1):
+        S = '.R' if sx > 0 else '.L'
+        B += [bone('arm' + S, (sx * 0.5, -0.31, z0 - 0.02), (sx * 0.6, -0.36, z0 + 0.02), 'body', rad=0.03),
+              bone('fore' + S, (sx * 0.6, -0.36, z0 + 0.02), (sx * 0.64, -0.56, z0 + 0.06), 'arm' + S, rad=0.03),
+              bone('palm' + S, (sx * 0.62, -0.6, z0 + 0.08), (sx * 0.5, -0.95, z0 + 0.1), 'fore' + S, rad=0.09),
+              bone('fixed' + S, (sx * 0.47, -0.98, z0 + 0.06), (sx * 0.34, -1.24, z0 + 0.08), 'palm' + S, rad=0.02),
+              bone('dactyl' + S, (sx * 0.55, -1.0, z0 + 0.17), (sx * 0.38, -1.25, z0 + 0.14), 'palm' + S, rad=0.02)]
+        for (s2, i), (c0, k1, k2, k3) in legs_geo(z0).items():
+            if s2 != sx:
+                continue
+            a = c0 + (k1 - c0) * 0.55
+            n = 'leg%d' % i
+            B += [bone(n + 'a' + S, a, k1, 'body', rad=0.02), bone(n + 'b' + S, k1, k2, n + 'a' + S, rad=0.02),
+                  bone(n + 'c' + S, k2, k3, n + 'b' + S, rad=0.015)]
+    return B
+
+def legs(t, lift=18.0, swing=16.0, k=1.0, curl=0.0):
+    """Walking pose for all eight legs, alternating sets."""
+    P = {}
+    for sx in (1, -1):
+        S = '.R' if sx > 0 else '.L'
+        for i in range(4):
+            ph = (i + (0 if sx > 0 else 1)) % 2 * 0.5
+            up = max(0.0, sn(t, k, ph))
+            sw = cs(t, k, ph)
+            P['leg%da%s' % (i, S)] = {'r': (0, -sx * (lift * up - curl), -sx * swing * sw)}
+            P['leg%db%s' % (i, S)] = {'r': (0, sx * (0.4 * lift * up + curl), 0)}
+            P['leg%dc%s' % (i, S)] = {'r': (0, sx * curl * 0.8, 0)}
+    return P
+
+def claws(P, raise_=0.0, open_=0.0, snap=0.0, fwd=0.0):
+    for sx in (1, -1):
+        S = '.R' if sx > 0 else '.L'
+        P['arm' + S] = {'r': (-raise_ * 0.4, -sx * raise_, -sx * fwd)}
+        P['fore' + S] = {'r': (-raise_ * 0.5, 0, sx * 10 * snap)}
+        P['palm' + S] = {'r': (-raise_ * 0.3 + 12 * snap, 0, 0)}
+        P['dactyl' + S] = {'r': (-28 * open_, 0, 0)}
+    return P
+
+def idle(t):
+    P = legs(t, lift=0, swing=2, k=1)
+    claws(P, raise_=4 + 3 * sn(t), open_=0.25 + 0.25 * sn(t, 2))
+    P['body'] = {'l': (0, 0, 0.012 * sn(t)), 'r': (1.5 * sn(t), 0, 2 * sn(t, 1, 0.3))}
+    return P
+
+def move(t):
+    P = legs(t, lift=22, swing=18, k=2)
+    claws(P, raise_=8, open_=0.2, fwd=4 * sn(t, 2))
+    P['body'] = {'l': (0, 0, 0.02 * abs(sn(t, 4))), 'r': (0, 3 * sn(t, 2), 4 * sn(t, 2, 0.25))}
+    return P
+
+def attack(t):
+    r = blend((0, 0.0), (0.35, 1.0), (0.5, 0.2), (0.75, 0.2), (1.0, 0.0))(t)
+    o = blend((0, 0.2), (0.3, 1.0), (0.48, 0.0), (1.0, 0.2))(t)
+    sn_ = blend((0.35, 0.0), (0.5, 1.0), (0.8, 1.0), (1.0, 0.0))(t)
+    P = legs(0.0, lift=0, swing=0)
+    claws(P, raise_=45 * r, open_=o, snap=sn_, fwd=-18 * sn_)
+    P['body'] = {'l': (0, -0.15 * sn_ + 0.05 * r, 0.05 * r), 'r': (-8 * r + 6 * sn_, 0, 0)}
+    return P
+
+def hit(t):
+    k = blend((0, 0.0), (0.2, 1.0), (1.0, 0.0))(t)
+    P = legs(0.0, lift=0, swing=0, curl=12 * k)
+    claws(P, raise_=-10 * k, open_=0.6 * k)
+    P['body'] = {'l': (0, 0.1 * k, -0.03 * k), 'r': (8 * k, 6 * k, 0)}
+    return P
+
+def death(t):
+    k = blend((0, 0.0), (0.5, 1.0))(t)
+    tw = blend((0.3, 0.0), (0.55, 1.0), (0.75, 0.3), (1.0, 0.0))(t)
+    P = legs(t, lift=10 * tw, swing=8 * tw, k=3, curl=55 * k)
+    claws(P, raise_=-25 * k, open_=0.8 * k)
+    P['body'] = {'l': (0, 0, -0.28 * k), 'r': (-6 * k, 14 * k, 0)}
+    return P
+
+ANIMS = {'idle': (60, idle), 'move': (16, move), 'attack': (18, attack), 'hit': (10, hit), 'death': (36, death)}
+
+def rig_export(parts, path, total=4000):
+    for o in parts:
+        if o.name.startswith('eye'):
+            bind(o, 'body')
+    return export_rigged(parts, path, make_bones(), ANIMS, max_faces=total, total=total)
+
 if __name__ == '__main__':
     out = args()[0]
     reset()
@@ -105,4 +205,5 @@ if __name__ == '__main__':
     shoot(os.path.join(out, 'crab_front.png'), yaw=-32, pitch=24)
     shoot(os.path.join(out, 'crab_game.png'), yaw=-15, pitch=55, dist=4.4)
     os.makedirs(os.path.join(out, 'models'), exist_ok=True)
-    export_game(parts, os.path.join(out, 'models', 'crab.glb'), max_faces=4000, total=4000)
+    root, arm, body = rig_export(parts, os.path.join(out, 'models', 'crab.glb'))
+    preview_anims(arm, ANIMS, out, 'crab', yaw=160, pitch=28, dist=4.2)

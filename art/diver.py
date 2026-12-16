@@ -157,6 +157,127 @@ def build(look=None):
     parts.append(sphere('pommel', (hx, hy, zc - 0.78), 0.022, 16, 8, m=gold))
     return parts
 
+from rig import *
+
+HEAD = ('helmet', 'helm_neck', 'port_', 'glass_', 'lamp', 'cage_', 'air_in', 'exhaust', 'valve_wheel')
+CHEST = ('corselet', 'collar', 'bolt', 'strap_plate', 'tank', 'manifold', 'hose')
+HIPS = ('belt', 'buckle', 'weight', 'knife')
+BOOT = ('boot', 'sole', 'toecap')
+TRIDENT = ('shaft', 'collar_t', 'tine', 'barb', 'pommel')
+
+def side(o):
+    xs = [v.co.x for v in o.data.vertices] if o.type == 'MESH' else [0]
+    return '.R' if sum(xs) / max(1, len(xs)) + o.location.x > 0 else '.L'
+
+def tag(parts):
+    for o in parts:
+        n = o.name.split('.')[0]
+        if n == 'suit':
+            limit(o, ['hips', 'spine', 'upperarm.R', 'forearm.R', 'hand.R', 'upperarm.L', 'forearm.L', 'hand.L',
+                      'thigh.R', 'shin.R', 'thigh.L', 'shin.L'])
+        elif n.startswith('port_bolt') or n.startswith(HEAD):
+            bind(o, 'head')
+        elif n.startswith(TRIDENT):
+            bind(o, 'hand.R')
+        elif n.startswith(CHEST):
+            bind(o, 'spine')
+        elif n.startswith(HIPS):
+            bind(o, 'hips')
+        elif n.startswith(BOOT):
+            bind(o, 'shin' + side(o))
+        elif n.startswith('fin'):
+            bind(o, 'foot' + side(o))
+
+BONES = [
+    bone('hips', (0, 0, 0.9), (0, 0, 1.08), rad=0.12),
+    bone('spine', (0, 0, 1.08), (0, 0, 1.44), 'hips', rad=0.14),
+    bone('head', (0, 0, 1.47), (0, 0, 1.85), 'spine', rad=0.1),
+    bone('upperarm.R', (0.21, 0, 1.4), (0.295, -0.04, 1.15), 'spine', rad=0.04),
+    bone('forearm.R', (0.295, -0.04, 1.15), (0.3, -0.2, 0.97), 'upperarm.R', rad=0.035),
+    bone('hand.R', (0.3, -0.2, 0.97), (0.3, -0.26, 0.86), 'forearm.R', rad=0.02),
+    bone('upperarm.L', (-0.21, 0, 1.4), (-0.31, 0.015, 1.13), 'spine', rad=0.04),
+    bone('forearm.L', (-0.31, 0.015, 1.13), (-0.33, -0.05, 0.86), 'upperarm.L', rad=0.035),
+    bone('hand.L', (-0.33, -0.05, 0.86), (-0.33, -0.06, 0.74), 'forearm.L', rad=0.02),
+    bone('thigh.R', (0.1, 0, 0.92), (0.115, -0.05, 0.5), 'hips', rad=0.05),
+    bone('shin.R', (0.115, -0.05, 0.5), (0.12, -0.02, 0.12), 'thigh.R', rad=0.05),
+    bone('foot.R', (0.12, -0.12, 0.06), (0.12, -0.46, 0.04), 'shin.R', rad=0.02),
+    bone('thigh.L', (-0.1, 0, 0.92), (-0.115, 0.03, 0.5), 'hips', rad=0.05),
+    bone('shin.L', (-0.115, 0.03, 0.5), (-0.12, 0.07, 0.12), 'thigh.L', rad=0.05),
+    bone('foot.L', (-0.12, -0.02, 0.06), (-0.12, -0.36, 0.04), 'shin.L', rad=0.02),
+]
+
+def idle(t):
+    b = sn(t)
+    return {
+        'hips': {'l': (0, 0, 0.012 * b)},
+        'spine': {'r': (1.5 * b, 0, 0)},
+        'head': {'r': (-1.0 * b, 0, 2.0 * sn(t, 1, 0.25))},
+        'upperarm.R': {'r': (-2 * b, 0, 0)}, 'upperarm.L': {'r': (2 * b, 0, 3 * b)},
+        'forearm.L': {'r': (-3 * b, 0, 0)},
+        'thigh.R': {'r': (-1 * b, 0, 0)}, 'thigh.L': {'r': (-1 * b, 0, 0)},
+        'shin.R': {'r': (2 * b, 0, 0)}, 'shin.L': {'r': (2 * b, 0, 0)},
+        'foot.R': {'r': (6 * sn(t, 2), 0, 0)}, 'foot.L': {'r': (6 * sn(t, 2, 0.5), 0, 0)},
+    }
+
+def move(t):
+    s = sn(t)
+    c = cs(t)
+    up = abs(sn(t, 1, 0.0))
+    return {
+        'hips': {'l': (0, 0, 0.035 * abs(c) - 0.02), 'r': (0, 0, 6 * s)},
+        'spine': {'r': (-6, 0, -9 * s)},
+        'head': {'r': (4, 0, 4 * s)},
+        'thigh.R': {'r': (-30 * s, 0, 0)}, 'thigh.L': {'r': (30 * s, 0, 0)},
+        'shin.R': {'r': (35 * max(0, -c) + 8, 0, 0)}, 'shin.L': {'r': (35 * max(0, c) + 8, 0, 0)},
+        'foot.R': {'r': (-20 * s, 0, 0)}, 'foot.L': {'r': (20 * s, 0, 0)},
+        'upperarm.R': {'r': (-10 + 8 * s, 0, 0)}, 'forearm.R': {'r': (-6, 0, 0)},
+        'upperarm.L': {'r': (-25 * s, 0, 4)}, 'forearm.L': {'r': (-15 - 10 * up, 0, 0)},
+    }
+
+def attack(t):
+    # wind back, thrust the trident forward, recover
+    k = blend((0, 0.0), (0.3, -1.0), (0.48, 1.0), (0.7, 1.0), (1.0, 0.0))(t)
+    w = max(0.0, -k); f = max(0.0, k)
+    return {
+        'hips': {'l': (0, -0.12 * f + 0.05 * w, -0.03 * f), 'r': (0, 0, 10 * w - 14 * f)},
+        'spine': {'r': (-10 * f + 6 * w, 0, 16 * w - 20 * f)},
+        'head': {'r': (4 * f, 0, 8 * f)},
+        'upperarm.R': {'r': (25 * w - 70 * f, 0, -10 * f)},
+        'forearm.R': {'r': (20 * w - 25 * f, 0, 0)},
+        'hand.R': {'r': (-75 * f, 0, 0)},
+        'upperarm.L': {'r': (-20 * f + 10 * w, 0, 20 * f)},
+        'thigh.R': {'r': (-25 * f, 0, 0)}, 'shin.R': {'r': (20 * f, 0, 0)},
+        'thigh.L': {'r': (15 * f, 0, 0)}, 'shin.L': {'r': (10 * f, 0, 0)},
+    }
+
+def hit(t):
+    k = blend((0, 0.0), (0.2, 1.0), (1.0, 0.0))(t)
+    return {
+        'hips': {'l': (0, 0.08 * k, -0.02 * k)},
+        'spine': {'r': (18 * k, 0, -6 * k)},
+        'head': {'r': (14 * k, 0, 0)},
+        'upperarm.R': {'r': (10 * k, 0, 25 * k)}, 'upperarm.L': {'r': (10 * k, 0, -30 * k)},
+        'forearm.L': {'r': (-20 * k, 0, 0)},
+        'shin.R': {'r': (12 * k, 0, 0)}, 'shin.L': {'r': (12 * k, 0, 0)},
+    }
+
+def death(t):
+    k = blend((0, 0.0), (0.15, 0.25), (0.7, 1.0))(t)
+    kn = blend((0, 0.0), (0.25, 1.0), (0.55, 0.6))(t)
+    flop = blend((0.6, 0.0), (0.8, 1.0), (1.0, 0.85))(t)
+    return {
+        'hips': {'l': (0, 0.25 * k, -0.78 * k), 'r': (82 * k, 0, 12 * k)},
+        'spine': {'r': (10 * kn - 8 * flop, 0, 0)},
+        'head': {'r': (15 * kn, 0, 20 * flop)},
+        'thigh.R': {'r': (-50 * kn + 40 * k, 0, 6 * k)}, 'thigh.L': {'r': (-30 * kn + 30 * k, 0, -8 * k)},
+        'shin.R': {'r': (70 * kn - 55 * k, 0, 0)}, 'shin.L': {'r': (60 * kn - 50 * k, 0, 0)},
+        'upperarm.R': {'r': (-30 * k, 0, 50 * k)}, 'upperarm.L': {'r': (-20 * k, 0, -55 * k)},
+        'forearm.R': {'r': (-20 * flop, 0, 0)}, 'forearm.L': {'r': (-25 * flop, 0, 0)},
+        'foot.R': {'r': (20 * k, 0, 0)}, 'foot.L': {'r': (25 * k, 0, 0)},
+    }
+
+ANIMS = {'idle': (60, idle), 'move': (24, move), 'attack': (16, attack), 'hit': (12, hit), 'death': (40, death)}
+
 if __name__ == '__main__':
     out = args()[0]
     reset()
@@ -164,7 +285,8 @@ if __name__ == '__main__':
     studio(target=(0, 0, 1.0), dist=4.6)
     os.makedirs(out, exist_ok=True)
     shoot(os.path.join(out, 'diver_front.png'), yaw=-28, pitch=10)
-    shoot(os.path.join(out, 'diver_back.png'), yaw=150, pitch=12)
     shoot(os.path.join(out, 'diver_game.png'), yaw=-15, pitch=52, dist=5.6)
     os.makedirs(os.path.join(out, 'models'), exist_ok=True)
-    export_game(parts, os.path.join(out, 'models', 'diver.glb'), max_faces=6000, total=22000)
+    tag(parts)
+    root, arm, body = export_rigged(parts, os.path.join(out, 'models', 'diver.glb'), BONES, ANIMS, max_faces=6000, total=22000)
+    preview_anims(arm, ANIMS, out, 'diver', yaw=150, dist=5.2)

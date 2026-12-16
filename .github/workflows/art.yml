@@ -1,13 +1,13 @@
 name: Build 3D models
 on:
   push:
-    branches: [main]
+    branches: [main, 'art/**']
     paths: ['art/**', '.github/workflows/art.yml']
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
-  group: art
+  group: art-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   models:
@@ -30,7 +30,14 @@ jobs:
       - name: Build models and renders
         run: |
           mkdir -p out
-          for s in $(cat art/build_list.txt); do
+          LIST=art/build_list.txt
+          B="${GITHUB_REF_NAME}"
+          if [ "${B#art/}" != "$B" ]; then
+            N="${B#art/}"
+            if [ -f "art/lists/$N.txt" ]; then LIST="art/lists/$N.txt"; else echo "$N.py" > /tmp/list.txt; LIST=/tmp/list.txt; fi
+          fi
+          echo "building: $(cat $LIST | tr '\n' ' ')"
+          for s in $(cat $LIST); do
             echo "::group::$s"
             timeout 900 ~/blender/blender -b --python-exit-code 1 -P art/$s -- out 2>&1 | grep -v -E "^Fra:|Rendered|Sample" | tail -60 || true
             echo "::endgroup::"
@@ -39,9 +46,12 @@ jobs:
       - name: Publish to art-out branch
         run: |
           cd out
-          git init -q -b art-out
+          OUTB=art-out
+          B="${GITHUB_REF_NAME}"
+          if [ "${B#art/}" != "$B" ]; then OUTB="artout-${B#art/}"; fi
+          git init -q -b "$OUTB"
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add -A
           git commit -qm "models from ${GITHUB_SHA::7}"
-          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" art-out
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$OUTB"
